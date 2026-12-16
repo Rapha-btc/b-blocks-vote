@@ -23,6 +23,10 @@
 (define-constant ERR_NOT_HOLDER (err u100))
 (define-constant ERR_ALREADY_VOTED (err u101))
 (define-constant ERR_VOTE_CLOSED (err u102))
+(define-constant ERR_WRONG_TERMS (err u103))
+
+;; What a YES approves. A voter passes this exact text to `vote`, so the wallet shows it before signing.
+(define-constant TERMS "YES sends to DESTINATION, the B community multisig: the sBTC the white hats recovered from b-faktory-pool (6,927,171 sats), minus 304,000 sats spent buying back B, minus 884,673 sats for the 2,291.9 STX of white-hat gas (386 sats per STX, Kraken 2026-12-16), so 5,738,498 sats, plus the 286,066,651 B bought back with those 304,000 sats.")
 
 (define-map snapshot principal uint)
 (define-map votes principal { yes: bool, points: uint })
@@ -30,9 +34,10 @@
 (define-data-var no-points uint u0)
 
 ;; contract-caller, not tx-sender: a contract you call cannot vote in your name
-(define-public (vote (yes bool))
+(define-public (vote (yes bool) (terms (string-ascii 500)))
   (let ((voter contract-caller)
         (points (unwrap! (map-get? snapshot voter) ERR_NOT_HOLDER)))
+    (asserts! (is-eq terms TERMS) ERR_WRONG_TERMS)
     (asserts! (< burn-block-height VOTE_END) ERR_VOTE_CLOSED)
     (asserts! (map-insert votes voter { yes: yes, points: points }) ERR_ALREADY_VOTED)
     (if yes
@@ -40,6 +45,7 @@
       (var-set no-points (+ (var-get no-points) points)))
     (ok (print { notification: "b-vote", payload: { voter: voter, yes: yes, points: points } }))))
 
+(define-read-only (get-terms) TERMS)
 (define-read-only (get-points (who principal)) (default-to u0 (map-get? snapshot who)))
 (define-read-only (get-vote (who principal)) (map-get? votes who))
 
