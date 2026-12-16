@@ -1,0 +1,47 @@
+[
+ {
+  "who": "SP2SD2W4AQF4G6AA8HH0WV5HAHRP2KY2P0ZZDDGWC",
+  "amount": "28656665160978129",
+  "reason": "white-hat bot C"
+ },
+ {
+  "who": "SP102V8P0F7JX67ARQ77WEA3D3CFB5XW39REDT0AM.amm-vault-v2-01",
+  "amount": "9777774507832645",
+  "reason": "ALEX pool vault"
+ },
+ {
+  "who": "SM2JTZ2DHHQFS6J3KVFTPCV72MCN0C03J2ZH6K039",
+  "amount": "8534634305719537",
+  "reason": "B community multisig"
+ },
+ {
+  "who": "SP22PWGQRHTTYS3V22EP2FZ98NNN4R5JTK0NW82F2",
+  "amount": "1110798084437217",
+  "reason": "white-hat bot B"
+ },
+ {
+  "who": "SP22A5S8P4F56H6ND2XZDSYTJ3VWXP8BERX2CGG2E",
+  "amount": "1060798082290393",
+  "reason": "white-hat bot A"
+ },
+ {
+  "who": "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.b-faktory-pool",
+  "amount": "255831133010580",
+  "reason": "old B pool (drained)"
+ },
+ {
+  "who": "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22",
+  "amount": "39595545403605",
+  "reason": "B deployer"
+ },
+ {
+  "who": "SP1202DRPN7M3EBS9G0ZFZG8C1DD5Q7Q2RAF01TWR",
+  "amount": "37802684453092",
+  "reason": "hacker"
+ },
+ {
+  "who": "SP26PZG61DH667XCX51TZNBHXM4HG4M6B2HWVM47V",
+  "amount": "11506532829361",
+  "reason": "hacker"
+ }
+]

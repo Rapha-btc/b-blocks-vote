@@ -1,0 +1,14 @@
+[project]
+name = "b-blocks-vote"
+description = ""
+authors = []
+cache_dir = "./.cache"
+
+# [contracts.counter]
+# path = "contracts/counter.clar"
+# epoch = "latest"
+
+[contracts.b-blocks-vote]
+path = "contracts/b-blocks-vote.clar"
+clarity_version = 7
+epoch = "latest"
