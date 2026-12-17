@@ -31,7 +31,7 @@ https://fak.fun/m/b-vote, which only calls that contract.
 
 - 1 point per B unit held at the snapshot (Stacks block **9,738,858**). Hardcoded in the contract, because
   `at-block` was removed in Epoch 3.4 (SIP-042), so a contract cannot read past balances.
-- Only holders of **100 B or more** are listed (805 wallets, 504.85M B). The ~5,000 smaller wallets hold dust
+- Only holders of **100 B or more** are listed (796 wallets, 503.82M B; contracts and the burn address are left out because they cannot vote). The ~5,000 smaller wallets hold dust
   (100 B is about 3 sats) and listing them would push the contract over the 100KB size limit.
 - Not eligible: the 3 white-hat bots, the 11 wallets that drained the pools, the ALEX pool vault, the old B pool,
   the B deployer and the old B multisig. See `snapshot/excluded.json` and `EXCLUDED` in `scripts/snapshot.mjs`.
@@ -59,7 +59,7 @@ curl "https://api.hiro.so/extended/v1/address/<address>/balances?until_block=973
 | `scripts/snapshot.mjs` | Pulls all B holders from Hiro, checks they add up to the supply, applies exclusions |
 | `scripts/gen-contract.mjs` | Writes holders of >= 100 B into the contract |
 | `snapshot/holders.json` | Every eligible holder at the snapshot (5,873) |
-| `snapshot/voters.json` | The 805 holders written into the contract |
+| `snapshot/voters.json` | The 796 holders written into the contract |
 | `snapshot/excluded.json` | Excluded wallets and why |
 | `tests/b-blocks-vote.test.ts` | Vote, double vote, non-holder, late vote, goes ahead / blocked |
 | `README-audit-bounty-mxqjnwp5.md` | Our answer to each bounty entry |

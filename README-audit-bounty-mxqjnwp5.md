@@ -78,6 +78,16 @@ including 500,000 B in white-hat-3.btc.
 the pool's, so it is not the community's and is not in TERMS. Only the 286,066,651 B bought back with recovered sats
 go to the pools.
 
-### Next findings: not reviewed yet
+### 4. Dead points: HOLDS, removed
 
-4. Dead points: 8 contract principals + the burn address in the snapshot (`mxqjt7qr…`).
+First reported by `mxqjt7qr69b4616352d2`, also `mxqjt9kw398d6c0e1f12`, `mxqk6ubo1377bfffa5f7`. Eight contract principals
+and the burn address were in the snapshot with 1,031,895.96 B (0.2044% of points) but can never call `vote`
+(it counts `contract-caller`, and none of them can make that call: checked on their deployed source by
+`mxqkqecv862a2a31c196`). They still counted in the total, so the 10% NO needed to block was slightly harder to reach.
+
+**Decision: remove them.** `scripts/gen-contract.mjs` leaves out every contract principal and the burn address:
+executor-dao, pandi-panda-wallet, treasury (Zest), b-welsh-v1, rock-b-v1, t11-wallet, game-wager-v1, b-fakfun-v1,
+SP000000000000000000002Q6VF78. The snapshot block and every other balance are unchanged: 796 voters instead of 805.
+
+All four findings that hold have now been answered. The other entries verified the snapshot, the numbers and the
+contract and found no further defect; the winner is chosen after the bounty closes.

@@ -2,7 +2,9 @@
 import fs from "node:fs";
 const MIN = 100n * 100000000n; // 100 B
 const h = JSON.parse(fs.readFileSync("snapshot/holders.json"));
-const rows = h.eligible.filter((e) => BigInt(e.amount) >= MIN);
+// Contracts and the burn address can never call `vote` (bounty mxqjnwp5, finding 4), so they are left out.
+const CANNOT_VOTE = (who) => who.includes(".") || who === "SP000000000000000000002Q6VF78";
+const rows = h.eligible.filter((e) => BigInt(e.amount) >= MIN && !CANNOT_VOTE(e.who));
 const total = rows.reduce((s, e) => s + BigInt(e.amount), 0n);
 const lines = rows.map((e) => `{ who: '${e.who}, points: u${e.amount} }`);
 const chunks = [];
