@@ -69,7 +69,15 @@ The vote also names where the funds go, as constants (`NEW_POOL`, `SINGLE_SIDED`
 TERMS: `SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.b-faktory-pool-v3` and `SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.b-single-faktory-v2`,
 both to be deployed by chavita.btc.
 
+### 3. B held by the bots beyond the 286,066,651 bought back: HOLDS as a fact, stays with the white hats
+
+Reported by `mxqkqecv862a2a31c196` and `mxqlov47beba443167ae`: the bots hold 308.28M B, 22.2M more than the buyback,
+including 500,000 B in white-hat-3.btc.
+
+**Decision:** that B was seeded by us so the bots could run their loops (each loop needs about 100 B); it was never
+the pool's, so it is not the community's and is not in TERMS. Only the 286,066,651 B bought back with recovered sats
+go to the pools.
+
 ### Next findings: not reviewed yet
 
-3. B held by the bots beyond the 286,066,651 bought back: 22.2M float in the bots, 0.5M B in white-hat-3.btc (`mxqkqecv…`, `mxqlov47…`).
 4. Dead points: 8 contract principals + the burn address in the snapshot (`mxqjt7qr…`).
