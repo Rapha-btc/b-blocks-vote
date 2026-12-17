@@ -1,0 +1,3298 @@
+(define-constant LP_OWNER 'SP000000000000000000002Q6VF78)
+(define-constant NEW_POOL 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.b-faktory-pool-v3)
+(define-constant SINGLE_SIDED 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.b-single-faktory-v2)
+(define-constant SNAPSHOT_BLOCK u9738858)
+(define-constant VOTE_LENGTH u1008)
+(define-constant VOTE_END (+ burn-block-height VOTE_LENGTH))
+(define-constant TOTAL_POINTS u50382188896290962)
+(define-constant QUORUM (/ TOTAL_POINTS u10))
+
+(define-constant ERR_NOT_HOLDER (err u100))
+(define-constant ERR_ALREADY_VOTED (err u101))
+(define-constant ERR_VOTE_CLOSED (err u102))
+(define-constant ERR_WRONG_TERMS (err u103))
+
+(define-constant TERMS "B relaunches with 6,446,950 sats: the 6,750,950 sats the white hats saved from b-faktory-pool minus the 304,000 sats spent buying back 286,066,651 B. Every sat saved goes back: the white hats paid the 2,291.9 STX of gas (884,673 sats at 386 sats per STX) out of their own pocket, none of it taken from the pool or from holders. Pre-hack reserves at block 9,651,451: 8,935,586 sats and 307,274,744 B, so 34.39 B per sat. The 6,446,950 sats pair with 221,696,139 B in a new fixed pool at that price, SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.b-faktory-pool-v3; its LP belongs to cant-be-evil.stx. The other 64,370,512 B go single-sided, SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.b-single-faktory-v2: anyone adds sats to pair with them, the LP is locked 3 months, then 60% goes to the depositor and 40% stays with cant-be-evil.stx. Goes ahead after 7 days unless NO beats YES with at least 10% of all points voting NO.")
+
+(define-map snapshot
+  principal
+  uint
+)
+(define-map votes
+  principal
+  {
+    yes: bool,
+    points: uint,
+  }
+)
+(define-data-var yes-points uint u0)
+(define-data-var no-points uint u0)
+
+(define-public (vote
+    (yes bool)
+    (terms (string-ascii 1000))
+  )
+  (let (
+      (voter contract-caller)
+      (points (unwrap! (map-get? snapshot voter) ERR_NOT_HOLDER))
+    )
+    (asserts! (is-eq terms TERMS) ERR_WRONG_TERMS)
+    (asserts! (< burn-block-height VOTE_END) ERR_VOTE_CLOSED)
+    (asserts!
+      (map-insert votes voter {
+        yes: yes,
+        points: points,
+      })
+      ERR_ALREADY_VOTED
+    )
+    (if yes
+      (var-set yes-points (+ (var-get yes-points) points))
+      (var-set no-points (+ (var-get no-points) points))
+    )
+    (ok (print {
+      notification: "b-vote",
+      payload: {
+        voter: voter,
+        yes: yes,
+        points: points,
+      },
+    }))
+  )
+)
+
+(define-read-only (get-terms)
+  TERMS
+)
+(define-read-only (get-points (who principal))
+  (default-to u0 (map-get? snapshot who))
+)
+(define-read-only (get-vote (who principal))
+  (map-get? votes who)
+)
+
+(define-read-only (get-result)
+  (let (
+      (yes (var-get yes-points))
+      (no (var-get no-points))
+      (ended (>= burn-block-height VOTE_END))
+    )
+    {
+      yes: yes,
+      no: no,
+      total: TOTAL_POINTS,
+      quorum: QUORUM,
+      vote-end: VOTE_END,
+      ended: ended,
+      lp-owner: LP_OWNER,
+      new-pool: NEW_POOL,
+      single-sided: SINGLE_SIDED,
+      snapshot-block: SNAPSHOT_BLOCK,
+      blocked: (and (> no yes) (>= no QUORUM)),
+      passed: (and ended (not (and (> no yes) (>= no QUORUM)))),
+    }
+  )
+)
+
+(define-private (load (r {
+  who: principal,
+  points: uint,
+}))
+  (map-set snapshot (get who r) (get points r))
+)
+
+(map load
+  (list
+    {
+      who: 'SMAQBT70FCQQQZ56DJW0YKDY5SXPSN1KD8DJ8WPP,
+      points: u4352419915003188,
+    }
+    {
+      who: 'SPWK34YZPVW724K9C8NRZA6VT4YDA2PB5SSD1VYF,
+      points: u4150146976514883,
+    }
+    {
+      who: 'SP4BFY10R39WQKAB3HT2VADFEAR2JQN6VF7FHZ6B,
+      points: u3854968346636803,
+    }
+    {
+      who: 'SP17TWX4K4RXM54Y7E5EM4Z8449J9S626RQJDS9PX,
+      points: u3454643356377511,
+    }
+    {
+      who: 'SP2RPTD5Q3XZG1KTQYWT8FNEJ9Y7Z60659R6DAAP6,
+      points: u2991117112242216,
+    }
+    {
+      who: 'SP2S7VQN3HW9PRJGVH25DD42Y5RYA1EVE0K4T6V2R,
+      points: u2562912977842742,
+    }
+    {
+      who: 'SP3YEFH1QD78NDDM3AJDP83NA0G44SD0YYHDGN50W,
+      points: u2431668732779535,
+    }
+    {
+      who: 'SP2C72R5ZP035N7F6EC72P4AM314H8EJNB2R3B70J,
+      points: u2166801876811683,
+    }
+    {
+      who: 'SP1QZT85MFT8HBAG3XEK7K6QY4GGP3MSG5C3H9PQ1,
+      points: u1675647819026330,
+    }
+    {
+      who: 'SP260B53FBVFGPWE48QXZMJWP2QK9MYF47CFB7FYA,
+      points: u1662906045292902,
+    }
+    {
+      who: 'SP1KNRNZET8ZC5Q9P6F1FFW8YQH45CKMNY132B36S,
+      points: u1600100921125922,
+    }
+    {
+      who: 'SPGNH14RQWAT05PVG8CEXCM7BGC5PPR01XVGQXPZ,
+      points: u1372217355286190,
+    }
+    {
+      who: 'SP2RJ3W9P8612G79D421TYPBFB37X47K0NXVJRMF3,
+      points: u1349778219912269,
+    }
+    {
+      who: 'SP1ARWZD4G0SZPADBFQ5DVSK93B6QKQ6DHK9G452P,
+      points: u1289023140961092,
+    }
+    {
+      who: 'SP1WX1MF8NY3AFNR2Y8XKDZW6HDC6KMKMPRC2W67B,
+      points: u1247205663000000,
+    }
+    {
+      who: 'SP3B0NHQ4AKKHV2ACSAR6XXJX5CJM5C5Q8W9QH680,
+      points: u1224329598261084,
+    }
+    {
+      who: 'SP1WY6GSNF3GQT6ZGE90SC5EGNQGP9HVHAZ8F3KQN,
+      points: u1205591904263146,
+    }
+    {
+      who: 'SP3WAAYXPC6WZNEC7SHGR36D32RJPZVXRR1BG0QSY,
+      points: u1162623651760244,
+    }
+    {
+      who: 'SP1WST899N8B2VR76DCHQ56ZQ78R9VSYT2B2RNTJY,
+      points: u1123058632774347,
+    }
+    {
+      who: 'SP2YJGGD8YZ5F0XZAXERZ0DDNYSGG7SJHTGG9MWV8,
+      points: u1000000000000000,
+    }
+    {
+      who: 'SP38ZPHD5CXCR97T8SYZHT4Y2EZRG0E9E71XX87D7,
+      points: u944145499902079,
+    }
+    {
+      who: 'SP20BWCXEXWMWQ0VBNNEAS58FCNNPTHR1T2BHMAMY,
+      points: u791161323658663,
+    }
+    {
+      who: 'SPBHXX642GM1P1YPBGKAE9PEG5QC2F1FYPPC3TX1,
+      points: u484459669713776,
+    }
+    {
+      who: 'SP1F89G5AHVETK8R7J3BXMPVDKRM8KGX88ZNXM5JC,
+      points: u462317107687006,
+    }
+    {
+      who: 'SPSTE5R54386QDCDNJJWH2EXQFST44QYZW3RPMD3,
+      points: u453885192018509,
+    }
+    {
+      who: 'SP292C3YC61MZR0WKCX941H4TGJPJR14KPHX7XQ79,
+      points: u349647612955452,
+    }
+    {
+      who: 'SPV00QHST52GD7D0SEWV3R5N04RD4Q1PMA3TE2MP,
+      points: u324696940217373,
+    }
+    {
+      who: 'SP1FA9SHWCYDVPKEVSTY7CX21CWCJ7S8FS4K3YQMZ,
+      points: u311461234155211,
+    }
+    {
+      who: 'SP2KZ24AM4X9HGTG8314MS4VSY1CVAFH0G1KBZZ1D,
+      points: u234946036843662,
+    }
+    {
+      who: 'SP1REGTTRBMCV355TCW4C5V2ZC8EVA9YV58P9HY9K,
+      points: u213842607240701,
+    }
+    {
+      who: 'SP2352EC7BPEH5ZWT5J3P7PE59FVGAPN0R3SPF2QK,
+      points: u207030340881655,
+    }
+    {
+      who: 'SPY3VW50YQCEWD905SSBPVF55D1E502ZV24TE2M6,
+      points: u200752167174869,
+    }
+    {
+      who: 'SP3XAE8ZCDPVHMQAHFD3AH0V9QZGRDSY4RJ4WGG06,
+      points: u171545573476326,
+    }
+    {
+      who: 'SP14YQFHCD8WNSA4Z3GXJHHC73G5744N5SS40J338,
+      points: u156998024240361,
+    }
+    {
+      who: 'SP2C9S8TX2PTGA7VHASYQR2YTMEM8Y7YY7TP5SS77,
+      points: u156942000000000,
+    }
+    {
+      who: 'SP17BW15G6T4J235NZ2AJGT1GGFASTWZRHMACJTVB,
+      points: u153610408732221,
+    }
+    {
+      who: 'SP3X6JF9QX4CQQ97BE1Y0Q6WE6929C7C0BVXVNRBE,
+      points: u138153312707656,
+    }
+    {
+      who: 'SP1P6YHX7YKEGHVZ4CQRV3D78RP3FZ9MM9XC5Q8GG,
+      points: u137529058971919,
+    }
+    {
+      who: 'SP3BEQ90BXKTCWKQ1W26Q7K5TXV6C3J1JRY6WSCF6,
+      points: u137011907070036,
+    }
+    {
+      who: 'SP25DP4A9QDM42KC40EXTYQPMQCT1P0R5243GWEGS,
+      points: u131979651369738,
+    }
+    {
+      who: 'SP8SN507VDWR05DN61E08AWZ6AFCQX9TS66PY41T,
+      points: u128579127675492,
+    }
+    {
+      who: 'SP1BGSSJ0XRX4SVFGY7EGWEH8Z0DSKZ3EKYAB00EP,
+      points: u121205758876718,
+    }
+    {
+      who: 'SP2DZ2CVEGDK911GZ3GFYQ330A0XN8RTCEVGANVZ,
+      points: u111015531791470,
+    }
+    {
+      who: 'SPZW9T8R1AA4YMDDEK3K9W0PCP20JYNNQHVXPWDB,
+      points: u106150231003565,
+    }
+    {
+      who: 'SPQE3J7XMMK0DN0BWJZHGE6B05VDYQRXRMDV734D,
+      points: u100007000000000,
+    }
+    {
+      who: 'SP2KSCW8XGGZ6X6FVY3RB8NP530ASR4E58WAV4N8Q,
+      points: u100000000000000,
+    }
+    {
+      who: 'SP32PHWN3D154D9S3PDR7TA69V59FW8X0598QSSE,
+      points: u96946631704385,
+    }
+    {
+      who: 'SP2YHM8WK50C6BC1HZHR25AQZ07S6ZPHPDMQ43348,
+      points: u96482517098954,
+    }
+    {
+      who: 'SP2M9P7ZXWQQ77QPQC6KMKKVD8BHFHGCY7A5BCN4,
+      points: u96173821937551,
+    }
+    {
+      who: 'SP2HP27QTECKF97ZNWYEF9QFS4HJTTZTR8CJPBMMA,
+      points: u85062885051741,
+    }
+    {
+      who: 'SP2MYQF316JWNY0M6MBGRFPZS17GJKRA26ZPB35HM,
+      points: u84876742012610,
+    }
+    {
+      who: 'SP17RH13XDPDT02BXXBGDPXKCRJT4G17HH65CMQ1P,
+      points: u83755091236333,
+    }
+    {
+      who: 'SP7FSP8RPHJ0AGHZTQFD3RET8F4W4DVD3QB6RA0X,
+      points: u72453570735998,
+    }
+    {
+      who: 'SP1N8ZJRP6CYXRVM0JHNNV0KR489CSC7NFHZ9HQ5E,
+      points: u68487847235781,
+    }
+    {
+      who: 'SP2184Y0VYGZCDCRGV7C2BED3GZ1D7XDEGV96YDWB,
+      points: u67069550581654,
+    }
+    {
+      who: 'SP1H08881DNFNT3AS6XF80P2F83EP6YD63CEP54NP,
+      points: u66410651826237,
+    }
+    {
+      who: 'SP1EQGXVD9CD7H743ZSRV1A3SF7P7VZ7F6YJ3JZJQ,
+      points: u64220209346741,
+    }
+    {
+      who: 'SP3W83KG17KJZZXPDZQDTRQKQRGHNFZN410R9P02E,
+      points: u63397572856465,
+    }
+    {
+      who: 'SP3JZXTFZFS81YHW3M22SCABG53816AR65DWSZD3W,
+      points: u56632817869550,
+    }
+    {
+      who: 'SP3H72G6JDPPB2N1WDQP7F79XJ022VC0PCQ35XSG3,
+      points: u50022261960776,
+    }
+    {
+      who: 'SP55J93XWBDPKKNDJCP5E4F2FREAXWAKW562N6CD,
+      points: u49616318591602,
+    }
+    {
+      who: 'SP3WPN9AJFS3NJA0K5BGBCZGE6ABHMFNS4WWP8K1F,
+      points: u38814919452126,
+    }
+    {
+      who: 'SPW2D680324QWM06FPP8388W18E5H6A9PRN7GV0M,
+      points: u36935266848455,
+    }
+    {
+      who: 'SP3MZAPFZEA9MZHBCGHG3TYKNFGDMNF5FW9RZ3AXS,
+      points: u35592758587884,
+    }
+    {
+      who: 'SP3EP2G0ET1EKCD034WWQE4123T251TC48DZMG51N,
+      points: u31478928399468,
+    }
+    {
+      who: 'SP2WAX6TWR7YW186BFVKC7FZTSQ6ZVV98316SVGYM,
+      points: u28656428596070,
+    }
+    {
+      who: 'SP9M9Q1ZH40J2MWEY23TVT67K92CQAKBDXWG1JQW,
+      points: u27776866595690,
+    }
+    {
+      who: 'SP2EMZSA1CQQCGJEQ9JSDBWBV0NFDJ59EH5P9E56V,
+      points: u27441549633215,
+    }
+    {
+      who: 'SP180Q4DKK8PN8VAJGT7NEARS9DSFAFJASQQ315MQ,
+      points: u27043697954165,
+    }
+    {
+      who: 'SP71N7X6G8KYGQPHZW7TB4PD1JZ6ND9AESF9JPZ8,
+      points: u23006536474811,
+    }
+    {
+      who: 'SP7KZ2AFRRTP53WGKQWY9707Y0W61DK848J1EK2D,
+      points: u19755877571304,
+    }
+    {
+      who: 'SP8XKFCA54GVMYD7ZA9DJ9VR3XY9AHN8E2D5MG3W,
+      points: u18355689746202,
+    }
+    {
+      who: 'SP2XGER2NFCPSRJ8YVPF3W9SRXAWW3MAZMPBTXWFW,
+      points: u18342788212491,
+    }
+    {
+      who: 'SPQGN512KV1QJR1KYQ22HDFY8J7VGSNZMDMHR36W,
+      points: u16400875006487,
+    }
+    {
+      who: 'SPE5SYP5SBR2YJ8A4HFXKK3D5JKMM8MRYGEPPNA0,
+      points: u15300679342381,
+    }
+    {
+      who: 'SPTRD7N8CDE68Z2ATYEKAS6E7K40J8WMP3MNWX47,
+      points: u13886598698959,
+    }
+    {
+      who: 'SP1G655MB1JVQ5FBE2JJ3E01HEA6KBM4H39F5EW63,
+      points: u10000000000000,
+    }
+    {
+      who: 'SP1TNS6Y1BYBDXKHQNSCG2SPA8QA9SACDNBEVH48R,
+      points: u10000000000000,
+    }
+    {
+      who: 'SP1YGHETQ1ADA66DH9QD0XMK012W3FQHZ6CP2FT1W,
+      points: u10000000000000,
+    }
+    {
+      who: 'SP1Z43DCCS0MWVRX1SRBSE0E160AX0C18B73DJQMB,
+      points: u10000000000000,
+    }
+    {
+      who: 'SP3ZPTXRYQA0A1FK0VGJ9Y69R2RR1HP77GGECY9PT,
+      points: u10000000000000,
+    }
+    {
+      who: 'SP6R0F8CMKMTZEVDP3HMN6GZ3AZ3AJCYJPFN2VTN,
+      points: u10000000000000,
+    }
+    {
+      who: 'SP3GAZ5BJXRA15V9FTP44T60WCJDQEV5D20FDHC56,
+      points: u8400251958846,
+    }
+    {
+      who: 'SP29902VVK134BEFGP0F3QT7W2H5CFY2BVWAKSN7E,
+      points: u6930766409016,
+    }
+    {
+      who: 'SPXY0VFX761352VTJPAMNYTJYYA82A5DRH0VR57P,
+      points: u6876832678048,
+    }
+    {
+      who: 'SP343GDKR8F5K3QJHW513Y7S8HA6HE0HS8SH6C9TZ,
+      points: u6078269233460,
+    }
+    {
+      who: 'SP2AGW0GWHSKFRW5725138A89ZFKTNNJPBZQWNM41,
+      points: u6053551970846,
+    }
+    {
+      who: 'SP1S3GS14TS34BE8XJ1GQFK4RS2AMC7NCMKJ5345Y,
+      points: u6028265789266,
+    }
+    {
+      who: 'SP172D5MJJ2JP94QD2M7VMRZ8QVAZV6AZCG7FZT5S,
+      points: u5705594227441,
+    }
+    {
+      who: 'SP218F71JZ4R2ERQDKEBGA1FKVAQNZBM3HK7W8EA7,
+      points: u5580175470537,
+    }
+    {
+      who: 'SP2M13PGDK52VJHQXRXFQH10E5MEW767B27PQC1K0,
+      points: u5552226801422,
+    }
+    {
+      who: 'SP25SF2MPZZS8Q20QA3VTYJXTHAHCRNM5MSZYDNB0,
+      points: u5329689686626,
+    }
+    {
+      who: 'SP1JAG6TV2XRYFGJN7CAAN6Z3CEW2YMZWMHJAJV91,
+      points: u5081713032770,
+    }
+    {
+      who: 'SP1CE3NQXDKCJ2KEFFGCVFA5C196S9F0RRX93HY87,
+      points: u5000000000000,
+    }
+    {
+      who: 'SP2EA7M1N98PAXDQFMVPES3V02SG23JAW4B0YS21B,
+      points: u3816827503480,
+    }
+    {
+      who: 'SP1H8N5QQ816HTWS7HM241R28W6XCA6H427RCNF5Z,
+      points: u3441965365250,
+    }
+    {
+      who: 'SP063SR7B758KKHM19B4A84VJ2BXMNAVHKKDQXSY,
+      points: u3000000000000,
+    }
+    {
+      who: 'SP1XWJWVBFSTRKE19NYVJDG8FF9YW8ER95BK0DETZ,
+      points: u2904831013555,
+    }
+    {
+      who: 'SPR2B62KFWZ80JS0YXFRBF2RPAQ225YMRNPTRVA6,
+      points: u2865370030989,
+    }
+    {
+      who: 'SP3841J71KW7PE3CK00YD436TT555CC9J14J6BPBS,
+      points: u2817633353066,
+    }
+    {
+      who: 'SP3WJNVY2RGEKFCJSBGGVSKQD9GB449G5KW113FDX,
+      points: u2754664737621,
+    }
+    {
+      who: 'SP2J4XE4HBWQNN5YKGPWZ64ZKA0ZEXK754VMGC55G,
+      points: u2410382309268,
+    }
+    {
+      who: 'SP3NW4P7NGAD65127DDV2FTXDCA1K43QGSNK0DA0P,
+      points: u2337046919504,
+    }
+    {
+      who: 'SP6SA6BTPNN5WDAWQ7GWJF1T5E2KWY01K9SZDBJQ,
+      points: u2227975422838,
+    }
+    {
+      who: 'SP30PP9S7V7JH2VWRAV14SY7TGC6ED3210D7QG2CS,
+      points: u2003794348490,
+    }
+    {
+      who: 'SP1TM71P56ARSNQFFAQWBQXJ6786CHKH9G2C3ZFG3,
+      points: u2000583494229,
+    }
+    {
+      who: 'SP3SKGGF93ZC110EWZNJCC5GBDRKP6GAPAXF5QCNC,
+      points: u2000000000000,
+    }
+    {
+      who: 'SP1GDRM1565PRSSK2GZJ1XXAQZYEQPSD5J079DMTF,
+      points: u1823092637719,
+    }
+    {
+      who: 'SP2A6VQGYPJ760HFMC7JYKB9B8KSYFQKDZ7GNN9Y5,
+      points: u1202419146847,
+    }
+    {
+      who: 'SP22KATK6MJF40987KB2KSZQ6E027HQ0CPP73C9Y,
+      points: u1109051223740,
+    }
+    {
+      who: 'SPDMEZCEBX5SE6PWXBAS6AAYDF92265Q1RW519K4,
+      points: u1025659192484,
+    }
+    {
+      who: 'SPRQZTY6CHRPJK5HJR6T9783WFNYSPCG04PMFHZZ,
+      points: u1023424508819,
+    }
+    {
+      who: 'SP2KQXYKY9JX8EDFKZEZG1NPWRAVD3ASC9XXF2ZRM,
+      points: u1023280180550,
+    }
+    {
+      who: 'SM1Z6BP8PDKYKXTZXXSKXFEY6NQ7RAM7DAEAYR045,
+      points: u1000000000000,
+    }
+    {
+      who: 'SP161T05N1EWJ52XDVSE1SY16N80PSVDPZRSG3MEM,
+      points: u965976100882,
+    }
+    {
+      who: 'SP5JYSPE3QTN5A0YNGS424V0F3Z1B7X2TSK3SDHE,
+      points: u836533188411,
+    }
+    {
+      who: 'SP2RNHHQDTHGHPEVX83291K4AQZVGWEJ7WCQQDA9R,
+      points: u813900000000,
+    }
+    {
+      who: 'SP114YCBZD3W3GX58MYS32R4Q2YWTR80QNJTJJP7A,
+      points: u760385887024,
+    }
+    {
+      who: 'SP37SZD7B76WDNVFYJ595Z710ZHPQQ3FEPK073N4J,
+      points: u546593611676,
+    }
+    {
+      who: 'SP19ZRTPZ3Q77SFT8BMEDYGSWSZRV861V8T4G6VGM,
+      points: u542628148188,
+    }
+    {
+      who: 'SPD02R2DARSKGFMAAMA2TW23R2TBG4257TTGMJ37,
+      points: u533796584417,
+    }
+    {
+      who: 'SP27JD9S4B5HAEF2QBDZB4TSCQFA2XSTZGDBBKCWY,
+      points: u395432786742,
+    }
+    {
+      who: 'SP1C3HDJ3ZQG8FAD8FRJZT5JKNCSBHEQWAX75N8BX,
+      points: u394940475277,
+    }
+    {
+      who: 'SP1RKRZ9KY67QNF4G3HNVTPYDYMCA7813Y2HM9VZ4,
+      points: u372341391918,
+    }
+    {
+      who: 'SP1RY306MASN00TR4YCZC1GVPT5QE44A1JW2JKF6J,
+      points: u345956690275,
+    }
+    {
+      who: 'SP294E6S97KKGKV8XK9HQC25770VX6MPHM4MBVFQD,
+      points: u345526005518,
+    }
+    {
+      who: 'SP339AQNPWZKVNN9GV8F9YE94J50R10VGF7SNGH2D,
+      points: u304260748017,
+    }
+    {
+      who: 'SP2S67MM11F84YHCMJF02PDQ1VQF28XPCG4K9TP0A,
+      points: u296413509813,
+    }
+    {
+      who: 'SP1KRZ45ZYBWNK601Q44XEXZ3T38734V4XJSQ5K2N,
+      points: u296381310900,
+    }
+    {
+      who: 'SP1KGDSQ84M7B5QBM7WR9C4FY1FQ0P3Z2XEEBCABS,
+      points: u296349117236,
+    }
+    {
+      who: 'SP1S2H6MXZXN8GJ44YT5NPF77PYQHQRPZCWCZSB9Y,
+      points: u296285784968,
+    }
+    {
+      who: 'SP29D6YMDNAKN1P045T6Z817RTE1AC0JAA99WAX2B,
+      points: u280309100349,
+    }
+    {
+      who: 'SP2N6PAWS0NK919EJBJ2BBTNTR5PYWNEV6DN5ZKKP,
+      points: u246933006295,
+    }
+    {
+      who: 'SP3KJ2GQJWYZQQP0M59ACY5D52BVTJJMDBTM1VB66,
+      points: u237987393342,
+    }
+    {
+      who: 'SP3XFZNMAKX4MK45EJBRPZY9JG46ZAT97EARRTKD6,
+      points: u197423772355,
+    }
+    {
+      who: 'SP19C5KP5WZG55XX9QE3M20S4MBWK6C16E3AS8095,
+      points: u162317453399,
+    }
+    {
+      who: 'SP1SSTMDQGDGK40XDMHM4JNFFB5C07HMV973MF9WC,
+      points: u140600000000,
+    }
+    {
+      who: 'SP237H148VVGFBVZNZK0ZRSK9DMMMYZ7GT1BXZGVQ,
+      points: u133700000000,
+    }
+    {
+      who: 'SP2WG99SYZ4D558J5EKASCYCPH6RHK4V9TXJC3Z75,
+      points: u49628885093,
+    }
+    {
+      who: 'SP16PP6EYRCB7NCTGWAC73DH5X0KXWAPEQ8RKWAKS,
+      points: u42197546573,
+    }
+    {
+      who: 'SP305X366E1VRDN02CNFZ16HTXCX7SHNJX7FCYBAR,
+      points: u41500000000,
+    }
+    {
+      who: 'SP7SHEREY1MWFRGB2WB3QQMBP4HJ9AJ8Q9ZB1YJM,
+      points: u41500000000,
+    }
+    {
+      who: 'SPTHBK9RCRXVFX5PD5446F013PHAPMY5EFZ7XPYP,
+      points: u41500000000,
+    }
+    {
+      who: 'SP1G5ZM3BAYHG9XDWYBHSSHAJHNGGHEG92MW58H34,
+      points: u34600000000,
+    }
+    {
+      who: 'SP33YVGF9QZAX4KEZTZW219T7HCVKJ0N32AMYB9TQ,
+      points: u34600000000,
+    }
+    {
+      who: 'SP1BZXABNDK1KNRADQ2EZFW8Z0V5GZCP6P2NF64QW,
+      points: u34500000000,
+    }
+    {
+      who: 'SP2JN2JYK1ZVEQPYF6DRD5D6D0EY652V9HP2S8FDD,
+      points: u34500000000,
+    }
+    {
+      who: 'SP2K1QW076PZT0VT9M3DX7GPJ088XYB5GH0G5V2QY,
+      points: u34500000000,
+    }
+    {
+      who: 'SPVR9PDHJHGJT59GE10E8QE2433YAZY6Z47EY13P,
+      points: u34500000000,
+    }
+    {
+      who: 'SP1P36B6VW5GCJ0VXQ3PNVGF6TF0RXA1AZK4QYYTF,
+      points: u31543742936,
+    }
+    {
+      who: 'SP1P8SSM0TJDXH4JB9YC5CWMFR530QRWECZ598R3T,
+      points: u27700000000,
+    }
+    {
+      who: 'SP217FZ9QZ84AXT9JKZ7ZNHS6Q2B64KGE25DDN9J8,
+      points: u27700000000,
+    }
+    {
+      who: 'SP27X3G1QT3ZRD5GFDK8H3CR1N1FWX92934K1YHV6,
+      points: u27700000000,
+    }
+    {
+      who: 'SP2FA1H3K9FMY2CQ80WWT2JYMHZ5Z2B810AT41APW,
+      points: u27700000000,
+    }
+    {
+      who: 'SP2FY8MV3EZVRTG2Q9J1KMMRVKC86DQ00BGGCQJXQ,
+      points: u27700000000,
+    }
+    {
+      who: 'SP2SFZX1WJSKT1GA2STDT6E5NWDX44GW4BB8DW4DJ,
+      points: u27700000000,
+    }
+    {
+      who: 'SP36GSEC1W1P101YMCJG2S9P2J2VHQ8Q384H7VK0V,
+      points: u27700000000,
+    }
+    {
+      who: 'SPNHHXG9Y6C4WCC0SS874ZQ3HK1QJA91NBX6M2EP,
+      points: u27700000000,
+    }
+    {
+      who: 'SPSMMVRPXAKRTG39S50494WK3EFHMJWH2DKVXV9W,
+      points: u27700000000,
+    }
+    {
+      who: 'SPTBAXKRKT7EXTZ6QRZFG1145M0BZ0TTX3HJZTFW,
+      points: u27700000000,
+    }
+    {
+      who: 'SP1ANSAC8Y5Q1CKBZQGDCM9N2618VEDN4CVJMDKZ9,
+      points: u27600000000,
+    }
+    {
+      who: 'SP1JGAW4KJS31AEQFGVB2Z4M7Y95NNRA8GBMMN515,
+      points: u27600000000,
+    }
+    {
+      who: 'SP1T6G6REZ8MH4TEBZ4NXKANB4TFG7FMB90T2DK3N,
+      points: u27600000000,
+    }
+    {
+      who: 'SP20ED669KT0BYH69HPDKP7TWHQ34KXA00DGB2S1E,
+      points: u27600000000,
+    }
+    {
+      who: 'SP256DPEE354ZGC5R8MF06A0JSX46JRT0VRFXERGM,
+      points: u27600000000,
+    }
+    {
+      who: 'SP2ESNXDBVVES8KFYVSPAHGG589NRPVKKGAK5GW26,
+      points: u27600000000,
+    }
+    {
+      who: 'SP2K0VG0Y0V5CZA7YBNN07E6A3M1N7KM4QB8KKQRW,
+      points: u27600000000,
+    }
+    {
+      who: 'SP2STNCT59TDVXKBEWYTS94JAX474VNB5W3FYV1QK,
+      points: u27600000000,
+    }
+    {
+      who: 'SP32MGBTBEEQDV1Q4WEF5NR5R78GCFTKM0FTAM96P,
+      points: u27600000000,
+    }
+    {
+      who: 'SP33W5G5PQ2SX5R0C8S2XEX4F1C66DTQS7KREXFBK,
+      points: u27600000000,
+    }
+    {
+      who: 'SP35PHQ261K17EN4VY25JSDAEJKK2SMDAFKSRDT2J,
+      points: u27600000000,
+    }
+    {
+      who: 'SP390ATGDGQFHE5YEWKXHCGQVXNAQP25JAXXZMWSC,
+      points: u27600000000,
+    }
+    {
+      who: 'SP3AP6DRSQ6P4FETB5M33D082Q2ABGJW60MT6103Q,
+      points: u27600000000,
+    }
+    {
+      who: 'SP3DTRHXJF6HBAT0EY784GDYRHG1YCFZXJXB5ZTNW,
+      points: u27600000000,
+    }
+    {
+      who: 'SP3WXWMD8NC947EASJCMCVT11YDDMBHPXT8WE9WMF,
+      points: u27600000000,
+    }
+    {
+      who: 'SPFJJQTRGYA8H4S14D7GD6MTP4KFE324AET54JEW,
+      points: u27600000000,
+    }
+    {
+      who: 'SPPHFCQPJNK8C7WYBYMN6W7ERZRG03E8RM3YGQ01,
+      points: u27600000000,
+    }
+    {
+      who: 'SP17A1AM4TNYFPAZ75Z84X3D6R2F6DTJBDJ6B0YF,
+      points: u20800000000,
+    }
+    {
+      who: 'SP1RTYKK9GZ96KZ10VEGZ3SEPXK9CXXF2M4EF4HZV,
+      points: u20800000000,
+    }
+    {
+      who: 'SP1VRK62JHHERJC68XK1AQJWCB64TKYWSYG0GN714,
+      points: u20800000000,
+    }
+    {
+      who: 'SP1YHV9AZAV1Q61N2Z26DE8A7ASCBC10FBNHX67X0,
+      points: u20800000000,
+    }
+    {
+      who: 'SP24ANEK96Y51TT99FBCG3PZKMESBQ5G4YZXK1T5K,
+      points: u20800000000,
+    }
+    {
+      who: 'SP2ABNX65BSKVM00ZQZ7K174DFV18CXVGGEMP7Y6X,
+      points: u20800000000,
+    }
+    {
+      who: 'SP2DCFHTZSY5YKSRHC7YRD1AD6HRA9CBZENCM4NGV,
+      points: u20800000000,
+    }
+    {
+      who: 'SP2FX5XJ50SP6WNRENS91A1TZQD3RQ06EWGE52X3R,
+      points: u20800000000,
+    }
+    {
+      who: 'SP3BQAZZRJFVF3SZREHCYWT96J5A3G9QGPBZG0R2S,
+      points: u20800000000,
+    }
+    {
+      who: 'SP3NA3D7DGW80JDYJX3KN0V8HA3Z8D9NNY5F5VEDB,
+      points: u20800000000,
+    }
+    {
+      who: 'SP3R4NKXMGW6YXA44X2ESZPKJNV25X4ZN7DPW0RXR,
+      points: u20800000000,
+    }
+    {
+      who: 'SPETP9FFCS2CREY4374H39ZCE7SGHJ78GASW0EFV,
+      points: u20800000000,
+    }
+    {
+      who: 'SPGW9BJR01CAWR50XP563KS4FCTD0AR8YBEQB81V,
+      points: u20800000000,
+    }
+    {
+      who: 'SPV48Q8E5WP4TCQ63E9TV6KF9R4HP01Z8WS3FBTG,
+      points: u20800000000,
+    }
+    {
+      who: 'SPVYSWPFMPA26JZNYDG0JWMZWPGXSGF328C91R3V,
+      points: u20800000000,
+    }
+    {
+      who: 'SPWC45P8JQP1VG9NDNPJ6ZXPVZ4XXGK06GXR5XN3,
+      points: u20800000000,
+    }
+    {
+      who: 'SP11F09DT5HFYN7Z5HG15QXW0CMD40T2XJYY0G5AB,
+      points: u20700000000,
+    }
+    {
+      who: 'SP1386044X5N01AJAGN50NGKE87K4Q72P7DHVXF3F,
+      points: u20700000000,
+    }
+    {
+      who: 'SP14M3FJP2S6CJXVVV3NDW10W5JBKFPR7BR6HE2Y4,
+      points: u20700000000,
+    }
+    {
+      who: 'SP16YGBC7HZDKQAFKJNHNZV1AMEYFANRYCTJ4ZFAC,
+      points: u20700000000,
+    }
+    {
+      who: 'SP172QQY5W9WPA4YF9YBD9VETDKCN09Z05MJ7KXCV,
+      points: u20700000000,
+    }
+    {
+      who: 'SP1B7Z5QNNQ2X6W0YBSA1ZKJ29BHB9E93RTFDQFR4,
+      points: u20700000000,
+    }
+    {
+      who: 'SP1CSX7FKZAK92PCHFFF4W1H9A4GBBB99Z77WNZ1G,
+      points: u20700000000,
+    }
+  ))
+(map load
+  (list
+    {
+      who: 'SP1D204CWF1FWZ2T6ZDWV3X211PRZ7GJETD7Q1GCN,
+      points: u20700000000,
+    }
+    {
+      who: 'SP1ED1EQF31E5XJ2YD2EB6Y8S9DWN5G3KA32VNN21,
+      points: u20700000000,
+    }
+    {
+      who: 'SP1EF4AMGEZ6T8VZJZFZ9G0MJ3YHYG9GJYZ7CWC3F,
+      points: u20700000000,
+    }
+    {
+      who: 'SP1FJ0MY8M18KZF43E85WJN48SDXYS1EC4BCQW02S,
+      points: u20700000000,
+    }
+    {
+      who: 'SP1FW0F2ZYZHXT1BVV8HX8ZXG3MRM0ZVH73QE9VSV,
+      points: u20700000000,
+    }
+    {
+      who: 'SP1NPDHF9CQ8B9Q045CCQS1MR9M9SGJ5TT6WFFCD2,
+      points: u20700000000,
+    }
+    {
+      who: 'SP1NQ0WG5PTB7M2N3PNNPG5XFD7N14VXKHZ9NQP08,
+      points: u20700000000,
+    }
+    {
+      who: 'SP1NY62K4VYM3S0JJNF3V1SXRPJM8Z9PN7VPZEXZX,
+      points: u20700000000,
+    }
+    {
+      who: 'SP1Q32FAXFD7BP1B2GNNZ455P71NPG5AJ50BJ1417,
+      points: u20700000000,
+    }
+    {
+      who: 'SP1SJN99AWNBFNGK9GXDSBZA33WNEPP858ZHPSFME,
+      points: u20700000000,
+    }
+    {
+      who: 'SP1SVK3YQV3S1NA2DCJG2NGADDT34H9SYRGYKD6GX,
+      points: u20700000000,
+    }
+    {
+      who: 'SP1SX4RDMQCS26RHYTYQ1APARP6X555YW04E8FF0P,
+      points: u20700000000,
+    }
+    {
+      who: 'SP1W8J78ZWQ12TQ4910C2FAETWMS5MZATR75FXWCV,
+      points: u20700000000,
+    }
+    {
+      who: 'SP1WWVBJKREB88ZHHEQBBPQKFVBHQR30XK9KQGHEN,
+      points: u20700000000,
+    }
+    {
+      who: 'SP20D70Z0QD2A1MDTWZVWCD9YEJSY85CFB1K95GYC,
+      points: u20700000000,
+    }
+    {
+      who: 'SP21125B3JZM6FQ7VSC1YXNPED2HMN7C7HEERGV8D,
+      points: u20700000000,
+    }
+    {
+      who: 'SP22JQRHFN2DFE15ANN47P6FM40SF8B3K2JJTC6JZ,
+      points: u20700000000,
+    }
+    {
+      who: 'SP23DYBKECF0DHP8P7P2KYVZFHM768KXP8JCKCYRR,
+      points: u20700000000,
+    }
+    {
+      who: 'SP24V5991H6XX2WPMH53MBBBEZ8XZRPG87F0TNY6X,
+      points: u20700000000,
+    }
+    {
+      who: 'SP25EPNWJBDTKK69HV8BX3ANG3CC3C397DBCCECPY,
+      points: u20700000000,
+    }
+    {
+      who: 'SP27JJS3774KPR0MMB5FH77VWBD8KD0SVNZ4QNX5X,
+      points: u20700000000,
+    }
+    {
+      who: 'SP292V4NVXFG3NKMFKJFPZCN3SMY5HT9NY392Z8QA,
+      points: u20700000000,
+    }
+    {
+      who: 'SP2BTMRZDQF4DG426H4C755Y326XN4K2WK9QBQXDS,
+      points: u20700000000,
+    }
+    {
+      who: 'SP2C2YFP12AJZB4MABJBAJ55XECVS7E4PMMZ89YZR,
+      points: u20700000000,
+    }
+    {
+      who: 'SP2GRK6BHG184M0MB2GW9MF9CKTB8CF4TANHC18Q0,
+      points: u20700000000,
+    }
+    {
+      who: 'SP2J875P1DR8GB2A3KTNVMMSENPP34W8G5CXWR5EK,
+      points: u20700000000,
+    }
+    {
+      who: 'SP2N58D7RDC6N3HASYST9R6AX9DM8M8FS6JTPS46N,
+      points: u20700000000,
+    }
+    {
+      who: 'SP2NKY5A0501A1CNMNR4Z1AX2MA6AJ03R6M2EEH98,
+      points: u20700000000,
+    }
+    {
+      who: 'SP2NVAW1KGJZ110DCF96899ZCCJX6DVJC31ZG3PXC,
+      points: u20700000000,
+    }
+    {
+      who: 'SP2QG9PBHMSBCM2E7DDKDG6P6XZD0Y0N10X7JAR89,
+      points: u20700000000,
+    }
+    {
+      who: 'SP2T09D2CKPWTKZ37EPPJQ0W0PFFHHXRCCN94J8S9,
+      points: u20700000000,
+    }
+    {
+      who: 'SP2VEP75T5X58TDMTBSVH86RH95XFNKAHHJRQSG9A,
+      points: u20700000000,
+    }
+    {
+      who: 'SP2W3AJFXGEDX8NWWVFEWPE0Y9WFW03XH9EM5ZYQJ,
+      points: u20700000000,
+    }
+    {
+      who: 'SP2WCGD4T8V432VF1866PKN7B313FMRKX795BCME9,
+      points: u20700000000,
+    }
+    {
+      who: 'SP2X9A82W43T47K06SV9FK423BGMPWC8JZ82EBVYP,
+      points: u20700000000,
+    }
+    {
+      who: 'SP2XMDG6MW0W685KER9VCBYAF8ZKJ3ATG1DJPM9SG,
+      points: u20700000000,
+    }
+    {
+      who: 'SP2Z1WVYGECD7JY0SA9HKR10RDJBBQW9YGDK3PQ4P,
+      points: u20700000000,
+    }
+    {
+      who: 'SP30AF1XADY530B2MTQRNP1NFDE22A4X51QZ056KV,
+      points: u20700000000,
+    }
+    {
+      who: 'SP31A0B5K60KHWM3S3JD0B47TG3R43PT1KRV7V53B,
+      points: u20700000000,
+    }
+    {
+      who: 'SP31AC8MTBMVMKK94RN3NAJX3W65C6H6NZPHTT706,
+      points: u20700000000,
+    }
+    {
+      who: 'SP31Y5Q9ZJ9V29XJRD1J3ER16W8D83T1EKGZ6ZV02,
+      points: u20700000000,
+    }
+    {
+      who: 'SP35MER4PHM6XGB99YDRQAK0M0JQ8F9CVF04VZ1VX,
+      points: u20700000000,
+    }
+    {
+      who: 'SP39TQP1B176VESQVB5K4QYAK7FKX3YC3NJG4136Q,
+      points: u20700000000,
+    }
+    {
+      who: 'SP3A6MNT0V80AED04WT9V1G7M9YF3RMSE21JJZF7N,
+      points: u20700000000,
+    }
+    {
+      who: 'SP3A82Y231J9MPW4G8YX4M7EBXQC4HKMJFHHF5DQ7,
+      points: u20700000000,
+    }
+    {
+      who: 'SP3C5W9RSSYG3SVP192DCQY4Z2WQWPJ9YEERKTPSY,
+      points: u20700000000,
+    }
+    {
+      who: 'SP3CPMGQNXZ3645PF168TRN3NKB1NY4QE39E4ZA3T,
+      points: u20700000000,
+    }
+    {
+      who: 'SP3F2HRF1DQ8B0DSRBE8ETVQ8CRBWRSX5GZS2KBC4,
+      points: u20700000000,
+    }
+    {
+      who: 'SP3G5AH22FQC5TX8N7GYMZRBVXZ4198402ZWE6FG8,
+      points: u20700000000,
+    }
+    {
+      who: 'SP3HCES293T0FGYPD58WTF7RNGGE6W8C7NREN14WP,
+      points: u20700000000,
+    }
+    {
+      who: 'SP3JW7CH7K8B03P1G4YKZABRJ5KK1CN6DVMQYW0F7,
+      points: u20700000000,
+    }
+    {
+      who: 'SP3JYTEYFKCY12WTY7TNRCQ392D1WF0YTPV71P0EM,
+      points: u20700000000,
+    }
+    {
+      who: 'SP3NRG8DMXEPD4TMDX18PZM9PCPEH36QEZ83QDZPT,
+      points: u20700000000,
+    }
+    {
+      who: 'SP3NXCB6WJTHDT4ZSWYW5Q8GDYC29FZAVM94TAA1V,
+      points: u20700000000,
+    }
+    {
+      who: 'SP3QR8PYHYRKFERM3CKAKQXFQ7M1SJ4383EWNC30R,
+      points: u20700000000,
+    }
+    {
+      who: 'SP3SKH6YB515J76KVDHDHBTE2GQ4CV6QJHC5GJKRF,
+      points: u20700000000,
+    }
+    {
+      who: 'SP3TF26QFS3YMYHC9N3ZZTZQKCM4AFYMVW1WMFRTT,
+      points: u20700000000,
+    }
+    {
+      who: 'SP3VJEQE7QHZ2Z5G8K60PG2T23CW4RSY5PC9RMN4R,
+      points: u20700000000,
+    }
+    {
+      who: 'SP3WGHEQEXD8HSNKPAAEH97W4XQPB9TZ0P7TVDGZZ,
+      points: u20700000000,
+    }
+    {
+      who: 'SP3X36NBVE9NH59A62PVEEJM40EWVP7RK0WB5Z21C,
+      points: u20700000000,
+    }
+    {
+      who: 'SP7TEF3PAXCQHZF4N5PT68GWQ5PGWR6VDNWQ5CYK,
+      points: u20700000000,
+    }
+    {
+      who: 'SP7ZRZND28R9HXHX8R8TFK5KR2B9P6ZNJ238SAV4,
+      points: u20700000000,
+    }
+    {
+      who: 'SPBGX7PWC5719ZSPCMA8YJGXM08HVV93SR5PQ102,
+      points: u20700000000,
+    }
+    {
+      who: 'SPDQ60EWVFKXP7JB1XQ0WCE294GFRS50XQ0AYRSG,
+      points: u20700000000,
+    }
+    {
+      who: 'SPHKNB2BHPZZJZAQND4ND16P9N5WRK4JCXDEBNEW,
+      points: u20700000000,
+    }
+    {
+      who: 'SPHREZKWDWV14AR65GPKTWVX9WFNWR1S6E0V8GFH,
+      points: u20700000000,
+    }
+    {
+      who: 'SPKTQWD62K3ANV9FK8Z5DH8DW28SCW4CS5STBHHB,
+      points: u20700000000,
+    }
+    {
+      who: 'SPPTKVGP1HG5ZN33HJAH7T35T7A4SWZGESQPA4VP,
+      points: u20700000000,
+    }
+    {
+      who: 'SPQ2HN9TYF8ZYY9D3G45NGYA9GHA6QZHQ8AXF5QM,
+      points: u20700000000,
+    }
+    {
+      who: 'SPTAKRGJQ8S8T9BEYJ0QKT3KDWZ8J0ZPYMJ3XP8M,
+      points: u20700000000,
+    }
+    {
+      who: 'SPTXD4GBSCPA1ZTETYS9C9QEFVYGHFZDP30JGFN5,
+      points: u20700000000,
+    }
+    {
+      who: 'SPVDX4A03NDRPHXK0N2C6ARCBQ2ZD43J09F9BASF,
+      points: u20700000000,
+    }
+    {
+      who: 'SP1454QJJZC5E7Q5D25R32Q1WYCGAN2MZHC1W349D,
+      points: u13900000000,
+    }
+    {
+      who: 'SP1598M2EFJYX2CE7X5TY7YW0AC3PRHA1T6XMYXH,
+      points: u13900000000,
+    }
+    {
+      who: 'SP1A664X8G2SKBS8MZ81HQXRDXYRN2SDWWG2E4CEX,
+      points: u13900000000,
+    }
+    {
+      who: 'SP1BFEQNAG1RBTX7T9CAZNKGPJGKT1BBDRGN4TM0K,
+      points: u13900000000,
+    }
+    {
+      who: 'SP1CFWC7XAJ5PG1QN2N2FKJC7AS5GN1MDSX8VAW58,
+      points: u13900000000,
+    }
+    {
+      who: 'SP1FHC2XXJW3CQFNFZX60633E5WPWST4DBW8JFP66,
+      points: u13900000000,
+    }
+    {
+      who: 'SP1JB3G44202RYWG04M3NMCZB781VBEW414QRMZS2,
+      points: u13900000000,
+    }
+    {
+      who: 'SP1K3ZZYSTZB2GGQR8XCS64W8HEBHQMWTEBZRJ8X4,
+      points: u13900000000,
+    }
+    {
+      who: 'SP1MTDQ4S1FHFJCA9MQYGRKJ4HEA9RJ3KEXG9CW9B,
+      points: u13900000000,
+    }
+    {
+      who: 'SP1N2VWEN19P4C26JZY05E7DEXNVEVDF3XHV6Y78R,
+      points: u13900000000,
+    }
+    {
+      who: 'SP1P637C9NB6GSK9TY8AT8SN3QKH1WSV5ZVCZZSKS,
+      points: u13900000000,
+    }
+    {
+      who: 'SP1T07GK9H4M0WP4N1DSSA7NJ7GNTQZ0GBZM0GAR2,
+      points: u13900000000,
+    }
+    {
+      who: 'SP1VCQ75596HM5PJ64H1PR73NTG79T24WT5RQS1EM,
+      points: u13900000000,
+    }
+    {
+      who: 'SP2198DGMFHNY0XK1Y5D644K8WJHD919Z1KX9KPH2,
+      points: u13900000000,
+    }
+    {
+      who: 'SP21ED8W24R13AP4CPEKWK5AZPS5XFFZ4N3PY5YX1,
+      points: u13900000000,
+    }
+    {
+      who: 'SP22EAV3PWBR9T4ZCPZB550HZ0JR6Y2Y6RD89B6AH,
+      points: u13900000000,
+    }
+    {
+      who: 'SP26BHRECCNJBG2G6A139HYJ4C226KTHX762WVN8N,
+      points: u13900000000,
+    }
+    {
+      who: 'SP26XS066PNXV9M28HP4EZVS7R36JWVGERW58H5KW,
+      points: u13900000000,
+    }
+    {
+      who: 'SP279WY2EJTR9FB8PH02110D5YTCJ3WM6Q6FRXSWN,
+      points: u13900000000,
+    }
+    {
+      who: 'SP2EM86AM2AYGGNJX562AY6BDTKWXQMQVQ0T863M6,
+      points: u13900000000,
+    }
+    {
+      who: 'SP2EQP7X0WCJ70ZMQYGPXAD0S9T76JH1CDZMEMQES,
+      points: u13900000000,
+    }
+    {
+      who: 'SP2GWZH5S6SVFM2R2WXYJHHDAGTBGAENB5XPPZRPK,
+      points: u13900000000,
+    }
+    {
+      who: 'SP2JWM4MB1SBY2FT3PG5PM0V12NW8Y4FK1XXWBHSF,
+      points: u13900000000,
+    }
+    {
+      who: 'SP2NEHHRHB9X318Y3PZ7G1DBCN45HK6VMGYWRRXN0,
+      points: u13900000000,
+    }
+    {
+      who: 'SP2P8RJ42R8MP0AAJASTT7ST6VZ7GHCWR7PET3B21,
+      points: u13900000000,
+    }
+    {
+      who: 'SP2QPKZPPEBZ7ZB7E558TTW15X75S9VDHC09M9SJF,
+      points: u13900000000,
+    }
+    {
+      who: 'SP2RS0YJZ2QH5VYXQ91X06B9QYR90BNGJETWP0V69,
+      points: u13900000000,
+    }
+    {
+      who: 'SP2S7AE08KCDQQ7S7JF4W6FH0GZ9920ENC3ET9ATP,
+      points: u13900000000,
+    }
+    {
+      who: 'SP2WETGD425ZAF1WRZEZSNVBJAS8E54HM8YHNTERQ,
+      points: u13900000000,
+    }
+    {
+      who: 'SP2X7D44FKYJNPTY3M99V7CMTKYDA4YPVY9TBDJQ8,
+      points: u13900000000,
+    }
+    {
+      who: 'SP2XDZHYBS1GBAAV5VV78KV7TSXNKB6369VQD9AV7,
+      points: u13900000000,
+    }
+    {
+      who: 'SP2YGYA736E3NDTA74ZZ0W072CS9W30SBK8ZC9B28,
+      points: u13900000000,
+    }
+    {
+      who: 'SP2Z8Q9C1SMZXSGKJ2Z43JMAD0AQWR14EFQRG23DY,
+      points: u13900000000,
+    }
+    {
+      who: 'SP34ZB2YBBDPYVHHRC3EHMPNB8RVTZJS7WD1455CC,
+      points: u13900000000,
+    }
+    {
+      who: 'SP3AFSKPE2BQ84WXEZ03PQ2E18B02A8ZZWK6190KW,
+      points: u13900000000,
+    }
+    {
+      who: 'SP3F2FFV2HP3E3ZFE1YGZ1RN5122W1XBT7EDYBKSD,
+      points: u13900000000,
+    }
+    {
+      who: 'SP3FYANEPQWPMB6AC6QF65Y78X2HRAE1YKTFA4P0A,
+      points: u13900000000,
+    }
+    {
+      who: 'SP3G3FGJ5FWYJMZZ839QS05BMXYSEHVM6NHBYFDXM,
+      points: u13900000000,
+    }
+    {
+      who: 'SP3JDW4JBKE28SFQP6M87PVP1THZ9V9H80MFTR0MH,
+      points: u13900000000,
+    }
+    {
+      who: 'SP3KXGE582D7SD91XT4T1QSD4T7W8FJH6VTK8END4,
+      points: u13900000000,
+    }
+    {
+      who: 'SP3MA7SZSW1T0CR9Y3WEX4BJZNESCXMA493RF4H0K,
+      points: u13900000000,
+    }
+    {
+      who: 'SP3MCM8K9KEJMFM6MN191JVN5CA51MDS7AM3SGYQ6,
+      points: u13900000000,
+    }
+    {
+      who: 'SP3P53SWHSWPDBZ3P5DHGXWJCK16RG3FZKPQ308JX,
+      points: u13900000000,
+    }
+    {
+      who: 'SP3RY185H0R8TNX4PGRYFZ07AV001N23N1FJX9MEE,
+      points: u13900000000,
+    }
+    {
+      who: 'SP3SE348DFBQT3PV6YT9B85014W0XAC5CT5Q50FB3,
+      points: u13900000000,
+    }
+    {
+      who: 'SP3T1M18J3VX038KSYPP5G450WVWWG9F9G6GAZA4Q,
+      points: u13900000000,
+    }
+    {
+      who: 'SP3VHXRGG60D5MK1BCM6D3RXE26EGE5M8K9JM5T4E,
+      points: u13900000000,
+    }
+    {
+      who: 'SP3VMAHTFVN9ED5FB073MK1B8MGNCZW5VCEHFFD7C,
+      points: u13900000000,
+    }
+    {
+      who: 'SP3X0TMMDKQVHM923PQGGY0C73JWW6J038XHYMETG,
+      points: u13900000000,
+    }
+    {
+      who: 'SP3XD84X3PE79SHJAZCDW1V5E9EA8JSKRBPEKAEK7,
+      points: u13900000000,
+    }
+    {
+      who: 'SP3XP7QWBMFBBVPBAAAW6KRGRHFCSAP57227V2CA9,
+      points: u13900000000,
+    }
+    {
+      who: 'SP3Y0MB27NDVVPKH95513YJ6XZTZEEMT2ACBYZJN2,
+      points: u13900000000,
+    }
+    {
+      who: 'SP4PCYSF8Z36123NXB2KT8H6HX78VT9QCXHK8YJ8,
+      points: u13900000000,
+    }
+    {
+      who: 'SP5TN2MP8EW41ECDDS9R10AZJAACV5RFBVP6PR6X,
+      points: u13900000000,
+    }
+    {
+      who: 'SP82C2PMNWPK0SHVJWDV13R56QD6NKGAHJ5N3N47,
+      points: u13900000000,
+    }
+    {
+      who: 'SPA7NPHNTVJZQB0J6HY22AVHCSMD1PVFPV8MSZY2,
+      points: u13900000000,
+    }
+    {
+      who: 'SPAFRYT831WS7ZRHGZBPMNCBJRBC0ZT884HFXERA,
+      points: u13900000000,
+    }
+    {
+      who: 'SPBWF76FHRNA9C1A6ZZ896B3XRRK5TGGW7X9A55A,
+      points: u13900000000,
+    }
+    {
+      who: 'SPF0V8KWBS70F0WDKTMY65B3G591NN52PTHHN51D,
+      points: u13900000000,
+    }
+    {
+      who: 'SPF55MFSRYBNADJT6HVNVA4JBMDGG8Y6R55Q0JA3,
+      points: u13900000000,
+    }
+    {
+      who: 'SPHJ6BQ0G2QNMBJY7G3RJXXDYB9K75BW1PAVREBH,
+      points: u13900000000,
+    }
+    {
+      who: 'SPJNGNX5RBR9RDWWANG1AJ6A5RJKXMY32M0YK4SD,
+      points: u13900000000,
+    }
+    {
+      who: 'SPSC35NSP4BMQNYDAFQBEGV13ZP4YBS41WASJ0E2,
+      points: u13900000000,
+    }
+    {
+      who: 'SPSSBCHRPNEKJ2DV5YAZMPRKDHDS657Q8XYK6QYK,
+      points: u13900000000,
+    }
+    {
+      who: 'SPV2APSVZDQSN6WP9SEY877W4JSB8F8XBN74621C,
+      points: u13900000000,
+    }
+    {
+      who: 'SP038YJ4DYY50ZPQSWP4XE4VV1ZZCEM4P2BR4PNY,
+      points: u13800000000,
+    }
+    {
+      who: 'SP0BWB0QGNE7Y5408HR8XZZ90RRZPCA4MT86KGD6,
+      points: u13800000000,
+    }
+    {
+      who: 'SP101N2APJEGJM1FFRF9WCP471D0DNRN6WX7VBQ5D,
+      points: u13800000000,
+    }
+    {
+      who: 'SP10QDGPDZNGQKXWJPDWP4TTDK9XPXY6YWPZN33MD,
+      points: u13800000000,
+    }
+    {
+      who: 'SP119F3JPW5AKFFKKTWEXE1RVD3TYQP8SG4GW80PT,
+      points: u13800000000,
+    }
+    {
+      who: 'SP11HHCA24STNHQ4ERX31ZQ8TMVBEDG5WC3FTPAM6,
+      points: u13800000000,
+    }
+    {
+      who: 'SP129BVWPY2JQV0HZMGHD201GSWVM6S6MD1JWWGNV,
+      points: u13800000000,
+    }
+    {
+      who: 'SP12AVGKS7ZM16549DYCE2TTG3NSNSGYCZ0FESZBY,
+      points: u13800000000,
+    }
+    {
+      who: 'SP12JM4Z7YFYZ8PMANHV0R1HCQNC4FGQSK95C9DE6,
+      points: u13800000000,
+    }
+    {
+      who: 'SP12JQCFMPAH5JYJ843NBK1YGYZ9G53DMABZ06Y22,
+      points: u13800000000,
+    }
+    {
+      who: 'SP133G6KHHPTD7E41SVXYFSN77E24NAN6WM1XZT3P,
+      points: u13800000000,
+    }
+    {
+      who: 'SP134D5FB2Q6GADTZXGBENGKRA85TEHASYEKQ6ZPZ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP13A407VG25M3A6PXND6EYCZJYBF7PNJRXX76DVZ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP13XZH9JAXZGTKS1DWJZDQ8NTX8SNR19WBP374TN,
+      points: u13800000000,
+    }
+    {
+      who: 'SP13Z1RFV5CDWJDM2CFGZT55AXWP062R9NC1TBNE5,
+      points: u13800000000,
+    }
+    {
+      who: 'SP147TSK53DB8C3KGK0W28S7KTWEH891RTJ4R5QM8,
+      points: u13800000000,
+    }
+    {
+      who: 'SP14Q44DPTBA079BHN627B8JR2PJYXV8866ADT765,
+      points: u13800000000,
+    }
+    {
+      who: 'SP14QE9RZVAMTJ1CS0NKYDGXDGQ7MSM9Z2GXST3QM,
+      points: u13800000000,
+    }
+    {
+      who: 'SP14S5D6622DDY7WTNAN67MM4PA4Y3RJT6Q90X4MJ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP14TRQSH52TW5D9RA6BTQ9EWCNYFX03FQB22RN4B,
+      points: u13800000000,
+    }
+    {
+      who: 'SP14W8SMVAPW1Q5E8ZD5DAWB3YN9WT00NK0JCKZG0,
+      points: u13800000000,
+    }
+    {
+      who: 'SP159A7QXQV1TXC7S9WT9MB7F23WKP8C5MN6VNR98,
+      points: u13800000000,
+    }
+    {
+      who: 'SP15C64JRQNDCP8BYMMG8FBN4FD53K4NZM71BPW9T,
+      points: u13800000000,
+    }
+    {
+      who: 'SP15JMFZY4S59PTKHB399KE78ST5CHEYE2S0NCBNM,
+      points: u13800000000,
+    }
+    {
+      who: 'SP15V0EESD3YN6Q989TDRYDZW53CHXAJ602CYK0Y2,
+      points: u13800000000,
+    }
+    {
+      who: 'SP15W9F3KC39ZHXS6Q3HA4J3VMXSVDWF4DSND7GAK,
+      points: u13800000000,
+    }
+    {
+      who: 'SP16A3KQ132FRSBJVT2VEFRE45E8T8M2Y4129XBD7,
+      points: u13800000000,
+    }
+    {
+      who: 'SP16A3N4AK2SD291KTBPZNQ9BC0XXYYC2SEST2ECA,
+      points: u13800000000,
+    }
+    {
+      who: 'SP16F02YT44S9RBTXEG4XCDQ2WCHTKZF0W8E0RT6X,
+      points: u13800000000,
+    }
+    {
+      who: 'SP16GTCRTTVS1N3V822DJPCJ9W470VET16HSVV36E,
+      points: u13800000000,
+    }
+    {
+      who: 'SP16QX1J6Z4789N4WVZF9DNARRZ04H2XPY6ENZSZ9,
+      points: u13800000000,
+    }
+    {
+      who: 'SP16S6ERS7A02GPK9RP6ZXH7E4SWJ4QJYWHC7JB89,
+      points: u13800000000,
+    }
+    {
+      who: 'SP17YP1HGWK7DP5Q69GRG14W34E078S4D78YM1FA5,
+      points: u13800000000,
+    }
+    {
+      who: 'SP180JDY7CHN1RT5K7TX8JZXXNTP266Y5R4VXYQE,
+      points: u13800000000,
+    }
+    {
+      who: 'SP18K5C7T5JDYPM3PHPF1HGDPGP044D17MGZF0Z9K,
+      points: u13800000000,
+    }
+    {
+      who: 'SP18RVHVEN3YFEQT7FB412Q2YCTR6CCJGECV8KEK9,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1953PHRF5Y4VJ4C47SP8DQKEW0TZ2ANAW4XN8R4,
+      points: u13800000000,
+    }
+    {
+      who: 'SP196CMNNFA89TY7S1GMSPNEWK00ZWGF7FJ0780A1,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1983XRW15MDPPHV02HX172HEGV6GC8B6HMX01FV,
+      points: u13800000000,
+    }
+    {
+      who: 'SP19FPTFZMPTAJ3X4E91Y867MTEEY4TC8P193AJ1N,
+      points: u13800000000,
+    }
+    {
+      who: 'SP19J34B0X3XQM4KV41X3BF3NX50PE41JPSMNXT6M,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1A7V21BDMM86MMFFJYAKQ72YSKFY9VNWEGYGTFK,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1A9K9FA1WJ0AD2GRSPHGT5CKNM6KM2BYV32FF5Z,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1ABVDKAQAXZTWCH62PAFF6N7ANYGPSJGZJNFQRY,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1AF4ZACFAX46SFP7SHMTV25N2M9VGBWV915HHGS,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1B38V9K4MW4AR3C7MP44SHGPMBYHP2A7PJDJ2Z2,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1B6W6CT9CB8D7SADQC50JMB57CE2549E99QAMK4,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1B9G6R9MXBHGYMEEYMRJ7D21P1P5XQQ0F4GSF7G,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1BF3SYQPY9995PPX11PZ87XT3A8G40RY0W5JYPS,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1BXQV50PTKQ1M374MTWQVJNKHT1RBPWFY0FBZYX,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1C9VHDNE5CJAN7FN45ERZWP5X9AST6A3M7JNC6G,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1CE19GE6JFZ314777WTFARFA1W97FGRTGXP5Q2X,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1CY8VRQ9XZ016FMAAMDBV7J5K0GXFVZ0CZTV82V,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1DPNP3RRD6JG1557SP6JMX68W5BV6R2Z74BQEXV,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1E52EA26V52H1C13H7V0HQ87BVJY8V4RNRTTFP7,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1EEASZG7WCDQ8SFX9X24PG86DPFSM6VEXXH487W,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1EEWQ757EWY5KAQVKMKV2V5XQXN1DQMZ7MYY4BE,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1EGEEXG1JKJF48R0EEJWWX3GCSG7MGQZQSQV35Y,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1F03XYQSMVTC8RMZBF8AH84EGAMGRX2XT0RX256,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1FJW29TT3MP7V2QQ573X97DC5VSB90HDD0DE709,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1FZKAJ5V0QSV19RB5T2DG1PJQ6R6MKSB5ZJF5A5,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1G5TZ8XKD3XER4EF0486P6GZD2N5V880X19RY2X,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1GCT06TE90XE7C1MFB9335WJREBZJZZAA6HV5ED,
+      points: u13800000000,
+    }
+  ))
+(map load
+  (list
+    {
+      who: 'SP1GN3X16KSJAWXVKW8RFNQ4M3ZXW8KERJ9J0JVMT,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1H3EN7KRY17CCPDER7WF30HGVX9SMQWR1WW1JRW,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1H8B8Y0VTQCYP4A3RP3JKR0E02MSXZ5GV6356SF,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1HAQ4NW6HH98PMJP55CY0FXCT3XWZ95KY0Y731R,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1HRRFS1MDZ0ZK0FMBAW468KYHN0VZQQVQQ4A67S,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1HTJ9YWZNEQE94N81WF59R6MYE529BPDN9W3PB6,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1JBMAKQ8YH0B36PM799394NENGV1X7FSA6C42E0,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1JN8HK5SJ9Q404ZAQ6JK8WD74Y62PD03ZJWBMVN,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1JQ6KP52NFT2RAF0JN348G8XD142GZ0PN7Q9ETK,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1JQA6MN8WKC858M266XAJE0AH4AF1NJARBJK3NK,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1KC3BEGRFE9CNV1Q6G3H3TBAA36Q4TZGRS6J322,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1KC8SY7KD6G55WVVC24GE4PH5NRNHSZK45ND0CH,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1KKNBC20324EBS2MFEJYJQJCYG8RR2GWYS6A8HN,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1KVWVB0W4SGT37KJVT6HPRMJAFQDHSK4FX6ENYP,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1MEWJPW7H2VCGV9P1H7SC2N2ZQ1GNHSQW24PXKW,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1MKAJ933YP21ZH99HXDWD0DT2371431598ZYD6H,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1MMDE7KYTA92TNN4B6D4XP895FNBXYFEHGXM8KF,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1NCC1H8D17BAHVHJSJXED7RMZNW2FR8T09ATTAH,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1NCG226XTNTTW0H34735VW446WR8AEYCY8Z3YBA,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1NKZ6ZRRV56EBBP5MSQFBC6552REETXT7VZ0B5G,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1NNW868ZRFXHRNQKSGQ8V88ZQ1E3HNSKB4P2W1V,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1NRKV37800BCQ3DAF23YQDKJ9NJMQEW2BCBHVB1,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1P8S6Y183EYDPE3BW6G7YTKWABYN9J8HGEYB4VC,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1PBZQ1W1S49QVCBS4VGM62WMQ6EFZ75Y9G3AGYQ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1PGTCJVB755FHDCB3M5H3R7TJVDYH253038PB65,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1PKK6KJPM826D0X6AMCJ63KEH2M456M4T22WAPQ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1PQY6XBX46P89TF5Z1986ZZBNMTKHDKER0KZNF8,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1Q7DKQ4SM5GT2E8BWQPNH3EY8GZ0MNCSFFF6F9,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1RAMTTG59J6YGM7H5V7BCHJMGAFC7Q9ZV963HWX,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1RWED16ENYSGG5H5CJBGXNWN7QWPS73YA8QJBKY,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1SMNM6SP43VNMZ604MX29R8P3GAN7XFYE47FMYQ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1ST9NA85RZQX2D3P5VEXDKE9WXDZRGKHB88A5CF,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1T6D21XKM303E7QT7GVQZBWXFXYBQ044R1FT81V,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1TA3CNWH7W90V49T06BFQ3G71PMQ8DX3B8CRD7X,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1TFDEEE5JTY9VZYWDP1STWNTNXNQCED4ZAPN9D6,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1V8565NETZR3P98Y0F815TDT89PD1W85W6YARQE,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1VTHJJ6JAW586Y58KYXJPNTX4D2QCWS75YZZ57G,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1WK5MA8RPTT10C2EQ4BEQYN3BBEYY8MCY5FFKRQ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1WSQ304437SXJAM65ACS1QFZQXK7XG0WZXNDQ8N,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1WY91734KF7FS6MQAA8SJRK64KF11V2GS1M7V7R,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1X7CW6TTHTWPEAR20H799X9N02MAT9WCDR86NKB,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1XNN9PDDD4WHHWRX5PRZX89HFNWE2Y453YVP3S2,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1XTR7WS0ZEGE8V9WKK8S9D6362V4ANS32ZQGCZG,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1YEFK4DJDH5SB9SGAXM9GTB6E3FBGT7R83ZQX42,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1YPTW54CQDHPW09TS17KZ42Y49BETYWFPBY37ZZ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1Z35T1E0TXXMMX4A04APZWYFBTEQV7V1ARETDS1,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1Z9QKX59DADP38X0PHRY9NQX0X29BPE0Q9136MS,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1ZCYG0D3HCK2F7SY8VH9ZREB0JWCBSAPFNS8V5Z,
+      points: u13800000000,
+    }
+    {
+      who: 'SP1ZS9F2XA0BW31VS4SF05A4JKCYGT0Y3R2390134,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2022PJ05WB4VXP8HTVFAFE186AM94A4WYQ1RQY2,
+      points: u13800000000,
+    }
+    {
+      who: 'SP20FRRQNHJX22G8XEFJCYJC3DS7V2Q3KCCG3G4J1,
+      points: u13800000000,
+    }
+    {
+      who: 'SP20NZZ0ZBAWN69Y82ABT140DS8DBG43H4YR7B5F,
+      points: u13800000000,
+    }
+    {
+      who: 'SP219S1NA9R7TA1BTDRG7SZRK6M958M2DQHQY6QZ7,
+      points: u13800000000,
+    }
+    {
+      who: 'SP21DX7G0AFA1TQ9SBZYTX7XM10MNKDQ5D3F8E1N,
+      points: u13800000000,
+    }
+    {
+      who: 'SP22Q7QRBT8CDYHMPAQZ239CK1Z5JB76J2MC0MJJ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP22SQDMCBV5JFEH5EC7GX7FWXD2DWYQ52AMPW9BF,
+      points: u13800000000,
+    }
+    {
+      who: 'SP238C3QQ23C17NV9VJMG4SF0229RE72M128RMQQ1,
+      points: u13800000000,
+    }
+    {
+      who: 'SP238X3JD22HJBMWR8E7CKTF4JCBQ73BG9YS1DBH8,
+      points: u13800000000,
+    }
+    {
+      who: 'SP23A1FJTDSBVJC56R2M8MZCABXMJVZ39R6DFK3DA,
+      points: u13800000000,
+    }
+    {
+      who: 'SP23E9EBRYE75YWWTKKT23HT5ZYX692BSWPZHWZ2J,
+      points: u13800000000,
+    }
+    {
+      who: 'SP23J2PXZPN9XGZ1SDR9M4NFQ29AH54F9D65C3TPS,
+      points: u13800000000,
+    }
+    {
+      who: 'SP23JVTY5WRTSHH6V0KSKZM5JNWVCNTJXZ1PWPA47,
+      points: u13800000000,
+    }
+    {
+      who: 'SP240D4CTKWQZYC1HSXWD53ANFHFTB74QQDXVAA9D,
+      points: u13800000000,
+    }
+    {
+      who: 'SP246WDR21H58VAWC4HHEBC3BMPSTHKAK7DEKQ5S6,
+      points: u13800000000,
+    }
+    {
+      who: 'SP24816ZF3R02B704RYHT1612YW7R9K7Z1JV4J2JJ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP24B77W7NZ924CVA4W9YYPV5Y6WRJRMY5Q8H8QXA,
+      points: u13800000000,
+    }
+    {
+      who: 'SP24GNHM3315KYXEAETEPSYKRRXK8WRQ6T09TYNDG,
+      points: u13800000000,
+    }
+    {
+      who: 'SP24H6Y2D2A7CKVF3TNFGB1BT5TEQKMVVVE458D3C,
+      points: u13800000000,
+    }
+    {
+      who: 'SP255M5D0S3JZBY6XF2R8C5V1ZQA5FXQM6Q1A7EZ5,
+      points: u13800000000,
+    }
+    {
+      who: 'SP25944GT1T48PPZG8B2TPK0TQH655QHMHCAJFSJM,
+      points: u13800000000,
+    }
+    {
+      who: 'SP259527G6MZQJPA5122GSK6JG8DS8SBAHQK4F1W1,
+      points: u13800000000,
+    }
+    {
+      who: 'SP25HV48GJREWX3CSGTTV6J9CY2TYCXP3JNHK2NTG,
+      points: u13800000000,
+    }
+    {
+      who: 'SP25JG4FQ3F4NNM4FVGK5DJRSM8B8VBMYFAEJQCNS,
+      points: u13800000000,
+    }
+    {
+      who: 'SP25N4VJGV3F3TRPWZ1CD6036GTP1MYBAFZ35CGTP,
+      points: u13800000000,
+    }
+    {
+      who: 'SP25P7PBV0VAFBYGAQ2G26YCH8X5815RDPDPM5MME,
+      points: u13800000000,
+    }
+    {
+      who: 'SP25RWY83RTJQ3B38KBAP1HSSNE62EBABD4J17EYP,
+      points: u13800000000,
+    }
+    {
+      who: 'SP25XKSAVWGS7FEJ9QPR9TAZYH0BDZMJT9R3H47P0,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2672BQ5P4AX4KTTYD3Y7FJE7QYFC1YNA19TA79R,
+      points: u13800000000,
+    }
+    {
+      who: 'SP26JANC54SG8Q1JKVZK5R89Z35S60J2AF8ZJKGMR,
+      points: u13800000000,
+    }
+    {
+      who: 'SP26WSYMWS26EMAE10CZJKXFJ4RGZX5HAHEQPFD5J,
+      points: u13800000000,
+    }
+    {
+      who: 'SP270CD7BKMN36SB06V522HC5KQRMERZZHV8FQPSX,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2791RKSYJJ39MVHC09J8NARWBMK5G9C79EJB0RV,
+      points: u13800000000,
+    }
+    {
+      who: 'SP27AHXHBJG034FNRNS4AW8S8ES3N6KDTC6PHP8HZ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP27D7NSM1XHD96K2T2VFF8CER6G029CJB75XC51M,
+      points: u13800000000,
+    }
+    {
+      who: 'SP27MWH8BXS6XZG046WZA7R18SJEZ8XACW9NXE9G4,
+      points: u13800000000,
+    }
+    {
+      who: 'SP27YJ4ATAB5WK4SP3ZESV2AXXGSTNJT9HMFEKS0N,
+      points: u13800000000,
+    }
+    {
+      who: 'SP284C79DJQ7TZWTE2GHYS19H8AMRK0FE41NP0CY4,
+      points: u13800000000,
+    }
+    {
+      who: 'SP28T3SNY86D5AW62JJVP0TQR1H7TBZMP8R6B65RA,
+      points: u13800000000,
+    }
+    {
+      who: 'SP28ZTJS8Q58ERK8MDNFGQA85CHQRP4SYH85B95SG,
+      points: u13800000000,
+    }
+    {
+      who: 'SP295QANJTGHJJ9TSHJ4WH28Z52VDKWDW68VT8KAH,
+      points: u13800000000,
+    }
+    {
+      who: 'SP29VQWDE9Y103S195JHPVMVKGSEMMV7QG3XGNCFK,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2A0H216WX1F44ARBXKTP71B99PTX9CQMQM1BT58,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2AEY9QJD5MGDEEYYTNYBVVS7S97W2S0302HQ7S1,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2AXVCYC9NGM4GW7AADM3YTQBXKCN13P5CK400WW,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2B4M6D4NBEJDDAX22SS34MEPJPPJ3T920V7RHYE,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2BPZHCBK2YD3T76QCJ0V9RWPJ0HE2WJYMBE31EF,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2BQJN0BPS6GXE9ZQ1R4K0B9GJ9JGXXVXW4G2Q0R,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2BZQ48MADDN62X044NNJCNXF5BA33C3BFQ3TZJW,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2C7HQJ4DC5KQGN2SCBE5H8NRPJZTV0SKG8D8BQ4,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2CWDEZ3APNPMK1AD1RJ7X1KAQ1JD1ZP0WRJB91V,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2D0MTEWXVSKWJDMA02XMRQHVE0TEV4XYMJ906T9,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2D21TSA9RB2TXT67E2A0K76JVG1NBEWC93FZE8Q,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2D4YM3A0KR48E8YZSKYZYMQ3CCZB8ZNNJ54JRX3,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2DVSXH1W3DFVD9N05W2GPWR72ZYV3HBXA0P8AMN,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2E1M847A26ST2DD06J0TDPGQD4ZMRJQXRYKCRN4,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2EM5T1YJNVDRKXC4M7J1EJV9NTN84K9PN1ZS8GE,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2ERSH4GDTN9DDBQSX50NDVY5J5Y1APQQP5V9E03,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2FA1YC17JTTT93Y616RR7PGRNTFY0871PNA7Y5G,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2FH9FD95KVPSMB5NQNNXVK1AFKQJVZY4S0PEEE9,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2FT2PHRWRHGN19R1KYADX6Y2HA092A1KQ91G9NQ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2FZP5CS80J3BZRJ08A23Z3WEC0PJ5CD7GBJX7TS,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2GBRYQ763G642VMQXSNENVJC4DT3PAEXAXWX7C1,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2GPSJ6FR6VJ65SX14MKCFFA46Q8P969MDQV69MT,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2H0MRTRG1ZHQXDBW9BSMR58J1WF14KVYKW3TH30,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2H1DVNCG7P15N2J2TAZ9NY00TFN6JRX9B95PB14,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2H6NDCVCX7H31FDXV6KQ6TYZ6MECH2H7F6AY4N2,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2HDF5A0ZD2CG2SEE3NSVE9TCPFJ3Y14BQ8W997Z,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2J9A2DETCJ9SR3J99BA3ZNTPA5ECKRYTVQ5TWM0,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2JBR1RTAM3XWZM8027E5BN39M61R9ES7BMZPH2W,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2JCF3ME5QC779DQ2X1CM9S62VNJF44GC23MKQXK,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2JMVHZB39TV5FDGYZYZEV84ESYMC1NRRJH3BG22,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2JWXVBMB0DW53KC1PJ80VC7T6N2ZQDBGCDJDMNR,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2KAM4A6W2F7NNSA8W21WABP0QW5WANZ4QK67RNR,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2KC75C314A8SDHBC5BWK4QBB9G77YN8KFWSZ13C,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2KG8YSR0FVFPXJHDY7DNQKTG2WANMGJVG96XHR6,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2KY7GS7DQPP379JJR3P4DNM40NX86WTGW4HH30N,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2MAE1ARW7SACWKFJT49895752EBWHFWRMT08K1T,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2MSV1XW3XR2NSWK6RHDPF5QSK6KZYH9EYKD5N0Q,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2MTNB1PA8C1960WV6ZNZHTSAS24BYM3MYQTSQVZ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2MYS2F77WK4VGK22EX3GQ6155BW63AJ3RDX8Y30,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2N5R4HKBB8XV3HKQ0ZH7RHDCS8M99PJKKQFA9FZ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2N94V78TBXBPQR4HET7ASD933BDB107VE4N820H,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2N959SER36FZ5QT1CX9BR63W3E8X35WQCMBYYWC,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2NDBYBGSS9DH4CX74VX8W6RCGRVCJF7CD4BNWTV,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2NNWWE1X4GH7RDD2GY6MTK77DZX9N7D6RGH42S1,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2NRWX0489A5CN1KKPB6VF6B62DMV4CENB8RWTGM,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2P336EM6HGAX7NQJGR0A4W7KP11BNY25YDSTA6W,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2PHGTC4DQYVX32JHFZT7WJED070MDXTR5JY3F74,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2PSDG6YQ0HX0C2Z36CRVC4Z4KMHQB525HD9H290,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2QM1J786ST3T90A5M6SQV8D30YBGKPSPKZ9A1YQ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2QMWG8Z0DDFTAB6J7TKC0YF7EC1NM1MRVQE326Q,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2R30BCFRQBEB4JT59DJ5RKEW5YNBBEGGHF0RAJN,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2R3SJF9EE7BXD50B1J9JCD8987HXV85B6Q1Z4ZH,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2R5TQ7J7BG8NM29F7N7AS6KQ7ZBVQ8XKPKVPVSF,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2RFGZ9WWXV3CZAR9QR94FHJ1WVZ59SF8J6QEA0C,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2SPVJXNW3VH258JQQ98F37RXGFCK4ZZHB2Z5MG0,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2SS810XCWN9167FHSEGQTZRMR8DZW5ZG7T5KW5X,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2T0KQT8R38R78SNCMBW5ZBHYFAVFJ9F11TH2XVV,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2T30HZHGCXJ4AYZAAZFACG8KDNZ43QN27VT19G1,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2T553XXKK66R2XA2C1QW8T9F4RRBPXMQ9H50YQE,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2T7NK63XRQ1K08EYFGFEYS2SV3A04ZJWRK0GY60,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2TFSB3S7Z4Z189JFPTXW2Z0V0AH346J5N04JKT4,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2V8QG126HNN2DTEWAB1DRS3N4T2CTVJ2JSXDBK,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2VG7S0R4Z8PYNYCAQ04HCBX1MH75VT11VXCWQ6G,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2VN91RM10ZPRQXXYZ8HG2VM4GFHHJCR3BJRZN3,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2VSNARK8SZVTGY99H9X1AGYZJ7JDKCAJ5S7FBZ7,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2W8MX59KQANPZ2N8KH9YQ9M9T161NR3Y06QZ3C7,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2WPAG9XZ8DWT9DKZ46MEAZQYSDV7RA5FCPNGHGR,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2WTMSS20TP00QTW6DJ6DFQV1JP9V016BW565W61,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2Y4BKW6JABFQ7XBA82JGGY4Z1HWRBQPHQ59TTE3,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2YBH2S583CD60NYJHN165WJQDNDMPH69CZAQ78B,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2YE97WPR9C184MQ4RVM6AP1J629750Z1N48N82S,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2YSFPT19S2S5FGT8WVTRAH02F1KS3QY72WCK45P,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2YYG5F3GKC2RWCQGFMSRAKS2BY5RCNZZMKV7BWD,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2Z5D1PWE3SCZDGZQ0RNDMS52Z1898K7Z6VMJG6N,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2Z8QAAQ34SM0K1NEMMGX18FBVXG5JZ5HTMV0MX,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2ZC8XDYKSH3ABQS6JG7NR4QRA1WZSKGBAYWAFS8,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2ZGXB09V8T0TV1Q75PKA8YVMQBC0ZPFYAE18972,
+      points: u13800000000,
+    }
+    {
+      who: 'SP2ZKZ7PCQHN43N4S54X3GZSSYTFAD4N7SJT9QNWV,
+      points: u13800000000,
+    }
+    {
+      who: 'SP302VWWYNKWX5FE5PQVMKZ4GY9QHXFBAK3DV76R,
+      points: u13800000000,
+    }
+    {
+      who: 'SP308K7504DHXKNBQ3FQJ5EDMEN1J33AGSSCWSC74,
+      points: u13800000000,
+    }
+    {
+      who: 'SP30DH6N0N3CFKHVE4ECMFDS6T5VN9VKCTETW8BV6,
+      points: u13800000000,
+    }
+    {
+      who: 'SP313MRFF9AK07W9P1WETX32ZTH3V9MQ6VVM8BF62,
+      points: u13800000000,
+    }
+    {
+      who: 'SP31AFRF5ERWQVW0KSNCVQC3Q9NZ51B5N0D8PGJ1D,
+      points: u13800000000,
+    }
+    {
+      who: 'SP31HN1BFQPZXGXZ58RHVEMBWJXMY5TKNFPHFQT7V,
+      points: u13800000000,
+    }
+    {
+      who: 'SP326H2T31PKEBR5VDPDG0FCHCGCBKFCN61Y5V8Z0,
+      points: u13800000000,
+    }
+    {
+      who: 'SP328Q6ADYP2T0B36HSSXYE9BCTTX9F4RF97HJ0SG,
+      points: u13800000000,
+    }
+    {
+      who: 'SP32HN7ASZ45RGXM4SAEE2K5557P8CGAATP6NBEVX,
+      points: u13800000000,
+    }
+    {
+      who: 'SP32MGWJ7NT5ZZAFWZ7C7CYE3S4GX9YMBSY5MVAYP,
+      points: u13800000000,
+    }
+    {
+      who: 'SP32V5EAKRWZ66VVA67XGDK18VYMZM5NT7NP98M9,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3353JJ07CNXTY5QXFVJ3JR5KQ899XN2FSDHP8MX,
+      points: u13800000000,
+    }
+    {
+      who: 'SP33HQEMR04CPRWJRWVX4WT8KDCWZ6A5E3F1S851S,
+      points: u13800000000,
+    }
+    {
+      who: 'SP33NQN7XV21RDD0Y8S9P56B41GQQ3BKY77F8XQJM,
+      points: u13800000000,
+    }
+    {
+      who: 'SP33QFM4MV7H3821T6REDCB5DN485JKVXNT3ET62F,
+      points: u13800000000,
+    }
+    {
+      who: 'SP33YV1AR5H9M7YPWYNR6FHFHG49MP8MEF49JPHQX,
+      points: u13800000000,
+    }
+    {
+      who: 'SP34DRJ76X1EX28G20MDHB7J7RD9ZTYJSYTFWRCE5,
+      points: u13800000000,
+    }
+    {
+      who: 'SP34FF1VH76RPQCZVMS7Q7KCZB02VNK2W8GRVPY3X,
+      points: u13800000000,
+    }
+    {
+      who: 'SP34XEPDJJFJKFPT87CCZQCPGXR4PJ8ERFVQETKZ4,
+      points: u13800000000,
+    }
+    {
+      who: 'SP34XK7SANV3R9A4JP50G6MP7MR4DRZQA6HBRWAC,
+      points: u13800000000,
+    }
+    {
+      who: 'SP352KKZSQ3CB546EYB765P5P1HTGF7BGW7GGHV6J,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3542PXBECR13XGEJSJ39Y98JF9VNWCB75S712AB,
+      points: u13800000000,
+    }
+    {
+      who: 'SP35A70EAFQSWDH7033CN3Z5QZ30K8VVRMZQMR8JG,
+      points: u13800000000,
+    }
+    {
+      who: 'SP35AFH048HNEF55Y57BPMFBT50WFYVMM3QS8YN5Y,
+      points: u13800000000,
+    }
+    {
+      who: 'SP35BY8J0NXWQ4WR6PTDTF9WKA0D73JEZ99G7GP9T,
+      points: u13800000000,
+    }
+    {
+      who: 'SP35KYNM1P6KR4M6967SPPQ5PHCE042CNMF090M32,
+      points: u13800000000,
+    }
+    {
+      who: 'SP36MCQHXPP0DZ2KPC1KEY6ERC8GKB6QVCAK0PQYG,
+      points: u13800000000,
+    }
+    {
+      who: 'SP36R0CR67B8VPKBNP5VX35X73MYNB3HP31XTB4ZM,
+      points: u13800000000,
+    }
+    {
+      who: 'SP36S668F8GWKGKC7M0SMNYGC987WKSQ7P55P9RF2,
+      points: u13800000000,
+    }
+    {
+      who: 'SP36X7JKM1W9ZAFDB406V6NFKAG3GEK42ZSS4VWW9,
+      points: u13800000000,
+    }
+    {
+      who: 'SP37FFFCKYG03HGS4DTRE2CGPP1RWMNN8R18M6K83,
+      points: u13800000000,
+    }
+  ))
+(map load
+  (list
+    {
+      who: 'SP37FPAYBQ03NRTST46BZC47BJ221M6KSF23SZX82,
+      points: u13800000000,
+    }
+    {
+      who: 'SP37XZWB0DWXNKMT0172HHMWCK35VBBEK19DN2YYT,
+      points: u13800000000,
+    }
+    {
+      who: 'SP38GBVK5HEJ0MBH4CRJ9HQEW86HX0H9AP1HZ3SVZ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP38H8AD3QZW5ZZE1VQQWV8H8Y76XE2F5XX401T12,
+      points: u13800000000,
+    }
+    {
+      who: 'SP38TPSWMHC59TXSBK862PV8MQFTPNHK1CXD0B1VA,
+      points: u13800000000,
+    }
+    {
+      who: 'SP38VZRVGQPRN6PWGXJPA713RMC0VBXFBABF6Q5ZG,
+      points: u13800000000,
+    }
+    {
+      who: 'SP39351AWFKE0QKR9EX0WKH4MMX1XTF5R7T7GM7AP,
+      points: u13800000000,
+    }
+    {
+      who: 'SP39RJC954YQ530JQ2SESKG5PSJRJSG9Q7ES1MYZ2,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3A34WEDPXAPXQFAY64XVWHPE3SQPADYNA53PEN5,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3A3MD8G3H40BA0TTFNVKSNSG0NG2TS5Q1H65381,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3ACJ0SP3B9ME1A7CD8HZAZ43GZNSWDYM92Y3RK1,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3ADVB6E0NX9TJNQJJA9CFNGHX3R5FMHMS4YN4NV,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3AHCYGMY6B1Q31Y6XDV2DSSZHY3P25XHYS0ZGXM,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3ATPX57BE3SM2AN7VA9HH3FQX1B8SARGAF6ZMM9,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3B2QKCE6JRQY81VP7R5BE2TKSXM4738D7ZT9KJT,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3B9ZW7MM5KA1192Z06S9Q53M6VRJMDJD8VVHBAT,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3BD5PE5RNQG8S76A4T2PS8RVG3T9A29BFYG8JFT,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3BDYQF1D943XC34Y8M83TC8WS27A4SZKYNFED43,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3BWAHYMTHQZHSB8N49AXQNTYWBACQBAN8Z4QFRD,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3CB56S5SCW707RGRGGWQRAHQ15HWQANNN7JE8CX,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3CQKDTCWDEDFRP8F0D0RNY86ZA497BZJX9DPTEX,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3CZQRTGFQH5RVSD3JVJ489C2HHXS5YAKJT979AZ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3D21C8P884G19BSSHBDTPYB1J8ND4VNM5XB5949,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3D8Y5HMVWXZ3WBDHQP9B3CYKD0R13NSXHNMG00N,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3DCV25CKJAGQ0KG7EATN43RV9CPQ3WM8X36VYY7,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3E2RNTBNN3V18CNH2NMSXBZQT1XKQDMETMCTYFH,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3EPTAH995SQ20MHP2NXHPVXFPDFMVGW1A3KCS5A,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3ES7APCNTWSW4D70K68AAJ88N546MGANZED0H8N,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3EXTRKM97577JFSC11TER2B8HTXJPQJB94MJ31S,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3F0G1QZ7SGHFFB29XA7F6WQPJ15Z8XRWMJXAE22,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3FNCSZ2HXXMZ9SYSYKQGW9PHX5Y2NFFED1X9WPT,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3G224GDYHKAM24BSVPR1VBNWF935XVDZPWZPJXB,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3G5A9FPZ6WP3N5W9F2YR1T4KHR26MW5SN8GSR8A,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3G9BMCJ0858Y68MM35R6HA0WAZDNYXWZBN4RYK1,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3GP4A745N8CS3KQMXM054FH2RA19S63YE17R1VC,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3GT6YMNTGNZ50RBFAPR5WWJMQ2XKJCJAY6KQTFD,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3GZ1W0DS5HMS5A6NMAYS61SZJ93TT7CF1CVF1EJ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3J0Z8YSJD20TGEBE6M992CWFDG18VB0PR599VY9,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3J7Y4C6XGJ5DAWMAKVDT4YTSH5FJP1THCZ2NYY4,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3J87SD3EWF8N71ZFZ6C3AX7T3VETBMPHQR8MRXM,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3JC3EKSBWF35EAJN5FXAMRHMG0XAV6TPQYJME1T,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3JMWGH54DNFHCRZ82QQVX64XFY7P0CQPQMVKRD7,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3K16XRXSD0WHJ865C5HR1W2F5ZAJ0ESE5K7PA32,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3KMSSAHGD2WY42N1VZ11M6E8XQ42222HQMNTSD3,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3M6TX1F19HF18W44W17CNHBHW3V2B2KRYX2J9YS,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3MRXYHV3RGJNG4YV6SXFPA3Q0CD4YQTBX4K41KN,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3N1Q07KQ556M3SVR41ZM2ADG8PM20EBWN9QBJXA,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3NEX5W6W7ZWVMC68J27F1DF0WJMC0W6J1GB608Z,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3NFZSXW19MRE7G86R9EF3P6JCANJ43YW49RK7SK,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3P6C824R97XC07YBPYPZYYHQP08RYCNDAX4D97G,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3P8QGR2V6TA8WC7703DFEEZEVBKJSB8CQMFZR84,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3PR3ETRNRY4MRTCPAGG2VF7HBC577Q87R0GXQV6,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3PRE6S16QB1KV6EV8XJ6KY6Y5KAJF6WMZ7XFPMN,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3PZGB6ZXH1G9K158H56A6TF26X7K1GGMAGMW0M3,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3Q3AWAM21JQEGHQNDERCG7QJHVZRZ5EM0WJ7K2K,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3QQWEWWRZ2K7GQWS4FFZRJJBCVWWGT7NRANX4Y,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3RDSQA76CY3CY9792ASY4V0SSC9CK0G763M3W1D,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3RRQEH68JYNTVMJDC0W58PWQRGKDVATETPHCFGX,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3RW6BW9F5STYG2K8XS5EP5PM33E0DNQT4XEG864,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3S1B0A5A4HAS9NR5ZCRJYAZ1DNS5DF7ZR022C1T,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3S5H5TXCWWKXTAD40JEZM1Q0E4F41HTSV6FX3H3,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3SB0Y72DXRJK2J9RGJYGKGPC0T94GY5M7G6X15F,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3SF0PSD7KYVJQPKKRBYJFF7NENGFHZSBVHM3B27,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3SH7KD06E4W186BD76R2RYDW3JZQBWFM242CQT1,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3SNJJH4R5W2A50SX688RMD3KQWV2NMB5TH50H6,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3T83GTFHDHPXCJ4EMBX24MAK0W14NQZKAQW8JJX,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3TDDJ8JZ01HK3GVTKJHHJGAPCY02A94G2MFGYA6,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3TS1Q07JYPVFRQJZN8CQD9BJAXQ6KYFBR28FR4M,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3TZHPYHKBG7RSMJFK72EQQ9N9JD5ZM614QASC0J,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3VCX5NFQ8VCHFS9M6N40ZJNVTRT4HZ62WFH5C4Q,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3VRQ8MW4KAVADNQX27E47P67YJWV0CKMJFM30K7,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3VXWRZC8VJ1Q17079HVGASHKWRN92AKGHEYXFXN,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3W22W3RZK4MWWH0PSF4W6FJ335S6EJ94SHVRCMC,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3W3D13F2V9X9C1V759MWSVR5PD6BCTKJ8NR0RH0,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3W3HNE4YMZ4H0N4EV6NC4M9CAC0977YB0NBNMEP,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3W3STTEW61NMYQ3CJWJKWEE45AR9ZF41EZFFYWG,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3WAR3N1XRR139DXCGPR1ATPK2VN63PGRXTD537N,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3WK3ZTJ0GT56YK3W5DKHKVE6W862RFNM79SWK8H,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3X20ACMB3MNS9YNX0YPDWDA86RE6R12M46JY6HW,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3XR4HHP86NWWHV18VG409S6V45VTMHRH3N39FBK,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3Y9XB64AF7W4AHN9MG83EX8BSXWC3SG5RCGKG9G,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3YAXA65QBSRTCXETEBZ967GJ1937SV9WZKN9RMQ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3YMQCC594WZNP84KKGHNE3EF1HN17TX1VV4ZGXV,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3YS47N9JQSP57R3CHNW28M0GD3D067YCAP4ZB7J,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3YYEJAR3MPQB81S4VYC0YT0KZEGDK0D13Y977YE,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3Z3HZQWE59NV670A2Z8QY6E7661F7T8XBPB4MM7,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3Z7A6SZ7P3C3F4EZB3C6XMBM52X4GB5B60PSY4Z,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3ZCYZSXKMM4RS2CR2Y2ZKHG3E8DCM07XRKMVJHQ,
+      points: u13800000000,
+    }
+    {
+      who: 'SP3ZJCXR3DQTW6W59K6HNPS89J5DR77AHW1KTM4BH,
+      points: u13800000000,
+    }
+    {
+      who: 'SP4FS12W0Z081AHVD5RXFNAPJZB7EQ1J6BMBKXRD,
+      points: u13800000000,
+    }
+    {
+      who: 'SP5355E4BB6T5BPQXMAXXKQKNW11DKNQ17N1YGHC,
+      points: u13800000000,
+    }
+    {
+      who: 'SP59S3H7BRN23JR7BHHGK64CB8393BP1W2KCBZQW,
+      points: u13800000000,
+    }
+    {
+      who: 'SP5XNF5PHVYA0CP7NZD2BN9JF7ZQTAAMB61YPT2Z,
+      points: u13800000000,
+    }
+    {
+      who: 'SP6A3WSVP16NNCFYVRVVCQHBP7RZ4M2M71MTQJ2Y,
+      points: u13800000000,
+    }
+    {
+      who: 'SP6GWDY5WNAKARE4HQRT98XBAT4BWVQZJXXY5AHA,
+      points: u13800000000,
+    }
+    {
+      who: 'SP6HPP36CEQDQQAHCSZEE3XMQJCRQ79FAB09VSYD,
+      points: u13800000000,
+    }
+    {
+      who: 'SP6Z039010BSKKHRSYVDYPES8M7BZWWZGYGXZ2FF,
+      points: u13800000000,
+    }
+    {
+      who: 'SP75584F6X0SYD2YTTEEPFJSA0DM1PZ2FA3N0XW9,
+      points: u13800000000,
+    }
+    {
+      who: 'SP78G6SEG8EM26955KCRPM4QBS35MAAW0A0AVAFW,
+      points: u13800000000,
+    }
+    {
+      who: 'SP7CP1QGW8TX59TY4TE2HZ50FWWVB701K6C5SJD4,
+      points: u13800000000,
+    }
+    {
+      who: 'SP7K1NBHYXQ2DTYE9F5SZQ5JRE8NAPV0W7EYEZGH,
+      points: u13800000000,
+    }
+    {
+      who: 'SP7KQH9994VWPEEFEWZ73QGZ7ACD9H16VAER9XE3,
+      points: u13800000000,
+    }
+    {
+      who: 'SP7PDYA748V0ZF9K3G1CET3RFPA9Q9SSPX0ZD0GV,
+      points: u13800000000,
+    }
+    {
+      who: 'SP7QXF69DV4B5TV0GJGJFED2JBRED62BAX24R086,
+      points: u13800000000,
+    }
+    {
+      who: 'SP7TYMCHNJJ0F8FQPXSN2B7TT90V9798G2PQ2CN3,
+      points: u13800000000,
+    }
+    {
+      who: 'SP81CQBAZKTQ0G7M7AP8NEFZN7X3DG2FXZRC675F,
+      points: u13800000000,
+    }
+    {
+      who: 'SP86QENQB6S45M2BMPE7Y1XJ76FQA4J5Z5WA5D9M,
+      points: u13800000000,
+    }
+    {
+      who: 'SP870RFTKDBMC8WJ9CE89ZKVEJBGF57ZAV3T87Z1,
+      points: u13800000000,
+    }
+    {
+      who: 'SP8TD93CRXJ5GW9470B8TVSR7JK321VQCWK339EA,
+      points: u13800000000,
+    }
+    {
+      who: 'SP91M8HDFR9BZBB1BWKSEJJZ7DQX2H812MGX6V92,
+      points: u13800000000,
+    }
+    {
+      who: 'SP96M2FT5903YY7QNZS5AG8AGSXTG3P8QX8PQE5Y,
+      points: u13800000000,
+    }
+    {
+      who: 'SP9Q235SJGBQTWNHZASNQZV092B7QYJFR9R12R5G,
+      points: u13800000000,
+    }
+    {
+      who: 'SPA6DVSF7S0DEXE4NWG6JQBX3BEA5AS5PEE2NQXP,
+      points: u13800000000,
+    }
+    {
+      who: 'SPA7Z1D67SJ2SKQZAF3HKCZ9Z3NYV1V6KP85SW5N,
+      points: u13800000000,
+    }
+    {
+      who: 'SPAW8HGGTMQR4K1PK7TQ7MT1F70XBY60MJFEDXEF,
+      points: u13800000000,
+    }
+    {
+      who: 'SPAX2SZCDFTVV76SR4JY4RYEPC5PBH2QAHEJXHTF,
+      points: u13800000000,
+    }
+    {
+      who: 'SPB4SP8YZBY8Y2GBWAM5VWF7Y302X8BGG7G6AZN8,
+      points: u13800000000,
+    }
+    {
+      who: 'SPB6PM8M7BGT2P3V25SE3T1G0G4MS4GQCEQ8R8D7,
+      points: u13800000000,
+    }
+    {
+      who: 'SPBNBDF7KMRCHT12EPBJMWGDDSF518WQ3XZZVZV8,
+      points: u13800000000,
+    }
+    {
+      who: 'SPBSC3NDEZXH4C1B5AZVN557YVPR1407HX56K435,
+      points: u13800000000,
+    }
+    {
+      who: 'SPBV448FAXFK4ZF6SN790RB5TXB0H0N6F2WQKGNY,
+      points: u13800000000,
+    }
+    {
+      who: 'SPC3KJPSD9VHDJ8XM6JHNHJHJW0E5M7RCMRMCYZE,
+      points: u13800000000,
+    }
+    {
+      who: 'SPCDZG3REAMV62SW31XQY81MVA3RR50H0JB2ZT8Y,
+      points: u13800000000,
+    }
+    {
+      who: 'SPCPXYYZEXDBKMQHYG6EG9PX59T19KP0H0RJSDT3,
+      points: u13800000000,
+    }
+    {
+      who: 'SPCRN7T51AAHSXWY9SW2MEEEXPE5QTPFR3G8BDXT,
+      points: u13800000000,
+    }
+    {
+      who: 'SPDBCT835MPD9HTDTN56WZX9J2STSQXY5M3JJ5G2,
+      points: u13800000000,
+    }
+    {
+      who: 'SPDD2PYX9QCZGMKJ5Y96NRCRABX632V6FM5GW83H,
+      points: u13800000000,
+    }
+    {
+      who: 'SPDXSTCZV1KZMRR6ADVFV5BBGNQ9JGSK8KPW6PTQ,
+      points: u13800000000,
+    }
+    {
+      who: 'SPE5HDPQGE360QSRTA7TQAVVX3DTV44530J1WH1X,
+      points: u13800000000,
+    }
+    {
+      who: 'SPE8M0GJM5HA8EZF9WEAX6X1576SD6GARQKZCJ31,
+      points: u13800000000,
+    }
+    {
+      who: 'SPEHAQERR5JNDJGNFWQF7AP7SVKCPW3HTDEC2FXH,
+      points: u13800000000,
+    }
+    {
+      who: 'SPEVDFM6MV8WHNPM813P5GTPNZ3SXDPEFC951AKD,
+      points: u13800000000,
+    }
+    {
+      who: 'SPEXAF3YRNCR01Z4DFZ567Z0FB4RKPHM88DMKJSQ,
+      points: u13800000000,
+    }
+    {
+      who: 'SPEXRA92V0H67ETCVGCX89D3Q4YRCV40T3DB001S,
+      points: u13800000000,
+    }
+    {
+      who: 'SPF9YDTE8KGCN9QF7TDDK1XPDF6R6D2PRZGP5YS6,
+      points: u13800000000,
+    }
+    {
+      who: 'SPFF6TZK4Y9YZ1Y9K0K6ZDNX1HWQ8MYPMFZAY6N0,
+      points: u13800000000,
+    }
+    {
+      who: 'SPFFH36C7REYVJBBYS7GRNZYDYT40247F7GW07E7,
+      points: u13800000000,
+    }
+    {
+      who: 'SPFHS35H1831VZ32XD5RG7CPMP0H1E28J0QPP1ZF,
+      points: u13800000000,
+    }
+    {
+      who: 'SPFJQ1HKXPHNPK9RWWT6V30B9HRA6HJC0QZYM9ND,
+      points: u13800000000,
+    }
+    {
+      who: 'SPFWBYXVTM8XYCCEP12GVKA83C1Z23KFV0CSTZYG,
+      points: u13800000000,
+    }
+    {
+      who: 'SPGATZ86JD8WNE6CR5H157ERWD3QG10KMY9SDHYH,
+      points: u13800000000,
+    }
+    {
+      who: 'SPGF3ZPR1VFCDSRVZ658PMZCFS1JH4G2EBHZA86H,
+      points: u13800000000,
+    }
+    {
+      who: 'SPGZQKP50Z73XJS5DHWAG2CJE868CEYMW3HD272J,
+      points: u13800000000,
+    }
+    {
+      who: 'SPHDD8V0N5QM677QCG4NJZMXW81ZM8JDBVDTKQ77,
+      points: u13800000000,
+    }
+    {
+      who: 'SPHWK3ZG54QD7JTGQQRZQB5R36G851HBYMH81739,
+      points: u13800000000,
+    }
+    {
+      who: 'SPHYQ3XVH11YFYRP1FSXZ94TVX8KZQ9H838P8BAD,
+      points: u13800000000,
+    }
+    {
+      who: 'SPJ6E3H9ZJZ23SFP18NW2TTPS8PZ437PBEFCTPSY,
+      points: u13800000000,
+    }
+    {
+      who: 'SPJJZ9G3DWENGJTP4XHD3G9A2GMEJENZPFCVP30W,
+      points: u13800000000,
+    }
+    {
+      who: 'SPJVTFT8X5AZCYRGE5AEZAAWXYY4RDYFRGXFA777,
+      points: u13800000000,
+    }
+    {
+      who: 'SPJZ4AV88TGS3VBDWQS3JZ46X49YZ6TYW4N9PM1E,
+      points: u13800000000,
+    }
+    {
+      who: 'SPK2B9PTVZXJVP1MZSGD3XZRCFC1N6DHSD64P49,
+      points: u13800000000,
+    }
+    {
+      who: 'SPKE7EH06ZG7B8N1BMAR1H0ERQXCR73DCPFQJM9X,
+      points: u13800000000,
+    }
+    {
+      who: 'SPKWD18XA6HDQPDXFJXRXW9QVGSQVX50PMN21BQV,
+      points: u13800000000,
+    }
+    {
+      who: 'SPKWDC64A5ED5TJ2DD5SF8ZED20Y14MX55HN17EQ,
+      points: u13800000000,
+    }
+    {
+      who: 'SPM44ZBYYQC3SWXA64XBH4NR1M85NZJ64KMVT1F4,
+      points: u13800000000,
+    }
+    {
+      who: 'SPMS4E9RQ4GCGG68R6D15PKV01TYNCBPYZG1ZMFE,
+      points: u13800000000,
+    }
+    {
+      who: 'SPNBAVCXCTS224VJFJ3TC2TBCY7QDM01WCY1S428,
+      points: u13800000000,
+    }
+    {
+      who: 'SPNME3D8V9YYCZ2TZ0K0FZKTKDRTPQFWN5KAVKR6,
+      points: u13800000000,
+    }
+    {
+      who: 'SPNTHKXPG979RN4D5R4WDFF1EVG5X3NCHGZCR3J3,
+      points: u13800000000,
+    }
+    {
+      who: 'SPP28QCMZ51GVN9933VFH9TXKQ3XCT4WE5A07533,
+      points: u13800000000,
+    }
+    {
+      who: 'SPPP2HRTSN8QC6XN9ZY6M3GF054DQV2A3XKD6WJ8,
+      points: u13800000000,
+    }
+    {
+      who: 'SPPQ99FXEVZ2M4X2FGQZ3Z9JYXF25MPE303NEGT2,
+      points: u13800000000,
+    }
+    {
+      who: 'SPPVB3397H0ACS1DCPY3GDDR4S9R2E4FPMM693PT,
+      points: u13800000000,
+    }
+    {
+      who: 'SPPZTMBNHN64BNPWCGQ65N8008EF1MWN99SCEQ45,
+      points: u13800000000,
+    }
+    {
+      who: 'SPQ2VNXF7YSG4CYV93CGAAQ4V6NGK0SF7D7V2XS6,
+      points: u13800000000,
+    }
+    {
+      who: 'SPQ55G9ZXS83Y1KBXJXYRVFNZZH618G2JB2EFTH4,
+      points: u13800000000,
+    }
+    {
+      who: 'SPQ88VKJQ7ZPR21B7WH22WZFRXF4R338PA5JM6KV,
+      points: u13800000000,
+    }
+    {
+      who: 'SPQ97H2H7RPWWH0V7ECQ1T0XYJD5FM8VYRF6HC5T,
+      points: u13800000000,
+    }
+    {
+      who: 'SPQRH49JM9YA39R21KHN49M5S947ETH2QFAW3F02,
+      points: u13800000000,
+    }
+    {
+      who: 'SPRMDCCN9YHTJ8D84EGGHSC97RTXYV8Y9DP62K6W,
+      points: u13800000000,
+    }
+    {
+      who: 'SPS1WJG6TK3XRKYNQP01HWD9NXJK5KPP6XY7JN75,
+      points: u13800000000,
+    }
+    {
+      who: 'SPSFVHNMBBXGA6DNXM4HKED4NV92NZY55RH5430G,
+      points: u13800000000,
+    }
+    {
+      who: 'SPSN6K776CXQBFSVM74W4SAR8W7HCQD6844FA4XC,
+      points: u13800000000,
+    }
+    {
+      who: 'SPSQ4W56BY5XKZR8YJMXYP1CKJ64TT4CQ04GFQT8,
+      points: u13800000000,
+    }
+    {
+      who: 'SPSV32NJFXD4H7Z307N3V6WAJ7C1VDGGF83B2D74,
+      points: u13800000000,
+    }
+    {
+      who: 'SPSYE0KJ6QC8MMBG8417Y11460X3X94A640CVH8W,
+      points: u13800000000,
+    }
+    {
+      who: 'SPTCQDZQS2PHP3BSSV5AZX4FJP7GT8H247DK7TT2,
+      points: u13800000000,
+    }
+    {
+      who: 'SPTKY9KFWDETFGCSZCWW6FW7HD19V8TYW7292PHS,
+      points: u13800000000,
+    }
+    {
+      who: 'SPTQRD9WQP6ZDA78EJF72B4ZM4P4BWQWC81W1399,
+      points: u13800000000,
+    }
+    {
+      who: 'SPTXKYRSKQQMZXTGZP8086RDB1Q8YJYY0ZH2B5EZ,
+      points: u13800000000,
+    }
+    {
+      who: 'SPV0MKAK39GMGP1AD4GAN5X7J3F3ZPYJPJQZH5MJ,
+      points: u13800000000,
+    }
+    {
+      who: 'SPV5352C2BCHNGW39HDHPTZEPHJAWTA0AKQVMNDV,
+      points: u13800000000,
+    }
+    {
+      who: 'SPVDVFYV3M4A1X58RKFXXJ0WT46AE6F2G8E65H8M,
+      points: u13800000000,
+    }
+    {
+      who: 'SPVSGPA0W9YZWW0QTXS6HYWEQ0C83S8QCSG838D2,
+      points: u13800000000,
+    }
+    {
+      who: 'SPVY7SXW4WWJ8DV2664DNS3SW8CZCCD3HSMCZ05M,
+      points: u13800000000,
+    }
+    {
+      who: 'SPW55TDQY2H8329B9AMPCVM0FW7R0RP9YZBHGE6E,
+      points: u13800000000,
+    }
+    {
+      who: 'SPWKDKPZ3QDPQGDADWJ3EWPAP14CB1N1HDQ897W5,
+      points: u13800000000,
+    }
+    {
+      who: 'SPWTADE89XT1GC4WA3BRDRJ6YXWWM42CPN394WTD,
+      points: u13800000000,
+    }
+    {
+      who: 'SPXSWJHW5JWQYDS0ZJQJXVZ7KFB7M37VEM4M49NJ,
+      points: u13800000000,
+    }
+    {
+      who: 'SPXVJV807GEHG53436T3R1H72DCYHZK5YRPQHA41,
+      points: u13800000000,
+    }
+    {
+      who: 'SPYFC58Z8HK3VTYX5BHHNPYPZ8XT01ZR6X7G123Z,
+      points: u13800000000,
+    }
+    {
+      who: 'SPYHP3JCPMSPXXRAXW3GKHPZ215YX6N87HXGTD0V,
+      points: u13800000000,
+    }
+    {
+      who: 'SPYQ829C0KWNEVETW09C93CCBHV3AGM60AKS66AJ,
+      points: u13800000000,
+    }
+    {
+      who: 'SPZ5DJGRVZHXEEEYYGWEX84KQB8P69GC715ZRNW1,
+      points: u13800000000,
+    }
+    {
+      who: 'SPZEAG66TPKYBGV0GP8YVVRDNM8MHDA620MZSEP,
+      points: u13800000000,
+    }
+    {
+      who: 'SPZYD9RB13J0ZSD50F4SJX7WE6T4PKED7VQHY2X4,
+      points: u13800000000,
+    }
+  ))
