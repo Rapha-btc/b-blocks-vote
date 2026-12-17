@@ -1,0 +1,75 @@
+# Bounty mxqjnwp5: triage of the entries
+
+Bounty: https://aibtc.com/bounties/mxqjnwp5cb9b3af30bf0 (6,000 sats, closes 2026-12-21). 44 entries on commit 22efd1e.
+We pick the winner only after every entry has been reviewed. This file records our answer to each finding, one at a time.
+
+## Since the audit: the plan changed
+
+The vote no longer sends funds to a multisig. B relaunches: every saved sat and the B bought back go into a new fixed
+pool at the pre-hack price (LP owned by cant-be-evil.stx), the rest of the B goes single-sided, and the white hats
+pay their own gas. It is an objection vote: it goes ahead after 7 days unless NO beats YES with at least 10% of all
+points voting NO. Branch `feat/objection-vote-relaunch`.
+
+## Findings
+
+### 1. The B pool's recovered sats are overstated by 176,221: HOLDS
+
+First reported by `mxqle8cifde6e11a5353` (2026-12-16 20:38), the same figure reconciled by `mxqnmdpu9bdcd2bad0a9`.
+
+The post-mortem split the two bots that looped both pools (white-hat.id, white-hat.btc) by sampled per-loop yield.
+We checked it ourselves on 2026-12-17:
+
+- sBTC balance of each bot read on chain (`sbtc-token.get-balance` at the block's index hash) at the start and end of
+  each stretch where it looped only on the B pool:
+
+| Bot | Stretches (Stacks blocks) | Gain (sats) |
+|---|---|---|
+| white-hat.id | 9,651,451-9,653,012 / 9,653,852-9,653,879 / 9,656,277-9,656,345 / 9,664,032-9,666,167 | 121,712 + 2,968 + 1,238 + 146,107 = 272,025 |
+| white-hat.btc | 9,656,277-9,658,311 / 9,664,042-9,708,860 | 48,308 + 4,431,479 = 4,479,787 |
+| white-hat-3.btc | 9,655,754-9,655,755 / 9,656,566-9,706,827 | 360 + 1,998,778 = 1,999,138 |
+| **Total** | | **6,750,950** |
+
+- All 17,567 transactions of white-hat.id and white-hat.btc pulled from Hiro: inside those stretches only B-pool
+  loops (`b-lp-recover`, `b-lp-recover-v2`, `b-lp-recover-sm` `cycle`) and STX transfers, no FAKFUN loop and no sBTC in
+  or out; outside them, no B-pool loop. Loop counts match the ledger: 672 (white-hat.id), 8,471 (white-hat.btc).
+
+Correct split (each wallet's total is unchanged, only the split between the two pools moves):
+
+| Wallet | FAKFUN was | FAKFUN now | B was | B now |
+|---|---|---|---|---|
+| white-hat.id | 1,403,217 | 1,483,328 | 352,136 | 272,025 |
+| white-hat.btc | 803,478 | 899,588 | 4,575,897 | 4,479,787 |
+| white-hat-3.btc | - | - | 1,999,138 | 1,999,138 |
+| **Total** | **2,206,695** | **2,382,916** | **6,927,171** | **6,750,950** |
+
+**Decision: integrate.** Done in the contract: TERMS now says 6,446,950 sats, 221,696,139 B in the pool, 64,370,512 B single-sided.
+
+Consequences:
+
+- B pool: 6,750,950 - 304,000 spent buying back B = **6,446,950 sats**, paired at the pre-hack price (block 9,651,451:
+  8,935,586 sats : 307,274,744.92 B) with **221,696,139 B**; the other **64,370,512 B** of the 286,066,651 B bought back
+  go single-sided.
+- FAKFUN pool: **2,382,916 sats**.
+- Total back to the pools is unchanged: 9,973,392 sats. The 70% saved overall is unchanged.
+
+To update: vote TERMS + README here, fak.fun/post-mortem (two white-hat rows + the holdings section), fak.fun/m/b-vote
+(draft terms), fak.fun/m/fakfun-reissue ("net of their gas"), fakfun-reissue README. Blog posts: no change (FAKFUN
+still about half, B still 79% rounded, 70% overall).
+
+### 2. No canonical deployment pinned: HOLDS, fixed by where it is deployed and voted
+
+First reported by `mxqrq81f0e5d931eaeeb` (2026-12-16 23:35), also `mxqpcbzn95be656dcdfe`. Anyone can deploy a byte-identical
+copy, and the TERMS text does not name a contract.
+
+**Decision:** the vote is deployed from chavita.btc (`SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22`) as
+`SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.b-blocks-vote`, and holders vote on fak.fun (https://fak.fun/m/b-vote), which
+only ever calls that contract. A copy under another address never appears there. The ID is published here, on
+the post-mortem and on the vote page before the vote opens.
+The vote also names where the funds go, as constants (`NEW_POOL`, `SINGLE_SIDED`, returned by `get-result`) and in
+TERMS: `SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.b-faktory-pool-v3` and `SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.b-single-faktory-v2`,
+both to be deployed by chavita.btc.
+
+### Next findings: not reviewed yet
+
+3. B held by the bots beyond the 286,066,651 bought back: 22.2M float in the bots, 0.5M B in white-hat-3.btc (`mxqkqecv…`, `mxqlov47…`).
+4. Dead points: 8 contract principals + the burn address in the snapshot (`mxqjt7qr…`).
