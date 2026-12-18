@@ -117,5 +117,14 @@ off by 21,351.81 B. We re-read all 9 excluded balances with `b-faktory.get-balan
 9,738,858 (2026-12-17): every one equals the file, e.g. the ALEX vault 9,777,774,507,832,645 units at 9,738,858
 (and at 9,738,857), 9,773,759,834,401,258 today. The entry's figures were read at another height. No change.
 
+### 8. 100,500 sats in SP3CP58: HOLDS as a fact, no action
+
+Reported by `mxrnoqagc88613a0f0c1`: white-hat.id sent 101,000 sats to velvet-owl-savings on Dec 8, which sent 100,500
+of them to SP3CP58H6VHKXZN6TSDJBWQRYKPXBPV1N0NEJWY1T.
+
+**Decision: our own funding, no action.** We seeded the white hats with 212,254 sats from SPV9K21 (112,601 to
+white-hat.btc, 99,653 to white-hat.id); the 101,000 taken out is less than that, so it is our money coming back, not
+recovered sats. The pools still get every recovered sat: see "Who sends what" on https://fak.fun/post-mortem.
+
 All four findings that hold have now been answered. The other entries verified the snapshot, the numbers and the
 contract and found no further defect; the winner is chosen after the bounty closes.
