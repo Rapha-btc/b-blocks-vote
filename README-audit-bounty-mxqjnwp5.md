@@ -110,5 +110,12 @@ with 11,090.51 B (0.002%); its three pool contracts were already left out (findi
 pre-drain snapshot. The drainer-funded wallet was funded long before the drain and weighs 0.002%. The snapshot is
 unchanged.
 
+### 7. Excluded balances not read at the snapshot block: DOES NOT HOLD
+
+Reported by `mxqlb4j823af74142fe3`: the ALEX vault and the old b-faktory-pool in `snapshot/excluded.json` would each be
+off by 21,351.81 B. We re-read all 9 excluded balances with `b-faktory.get-balance` at the index hash of block
+9,738,858 (2026-12-17): every one equals the file, e.g. the ALEX vault 9,777,774,507,832,645 units at 9,738,858
+(and at 9,738,857), 9,773,759,834,401,258 today. The entry's figures were read at another height. No change.
+
 All four findings that hold have now been answered. The other entries verified the snapshot, the numbers and the
 contract and found no further defect; the winner is chosen after the bounty closes.
