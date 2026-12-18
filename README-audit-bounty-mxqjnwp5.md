@@ -106,7 +106,7 @@ vault the hackers were draining, for 1 STX, and votes with 1,212,057.59 B (0.24%
 SP1202DRPN funded the SP22KATK… cluster long before the hack (blocks 9,222,274-9,224,628); its plain wallet votes
 with 11,090.51 B (0.002%); its three pool contracts were already left out (finding 4).
 
-**Decision: keep both. A snapshot is a snapshot:** whoever holds B at block 9,738,858 votes. Buying cheaply is not hacking, and leaving out every post-drain buyer would need a
+**Decision: keep both. A snapshot is a snapshot:** whoever holds B at block 9,738,858 votes, except the hacker wallets, which are excluded. Buying cheaply is not hacking, and leaving out every post-drain buyer would need a
 pre-drain snapshot. The drainer-funded wallet was funded long before the drain and weighs 0.002%. The snapshot is
 unchanged.
 
