@@ -89,5 +89,26 @@ and the burn address were in the snapshot with 1,031,895.96 B (0.2044% of points
 executor-dao, pandi-panda-wallet, treasury (Zest), b-welsh-v1, rock-b-v1, t11-wallet, game-wager-v1, b-fakfun-v1,
 SP000000000000000000002Q6VF78. The snapshot block and every other balance are unchanged: 796 voters instead of 805.
 
+### 5. B inside pools gets no vote: HOLDS, accepted
+
+Reported by `mxrh2c3495d12104a890`. The ALEX pool vault (97.8M B) and the old B pool are excluded, so LPs who stayed in
+a pool do not vote for that B, while an LP who withdrew before the snapshot does.
+
+**Decision: accepted, disclosed here.** Counting each ALEX LP's share means rebuilding the holders of a multi-pool
+token (`token-amm-pool-v2-01`) from every transfer, looking through ALEX's farming contracts, and a new snapshot.
+It would not change the outcome for them: if the vote goes ahead, every saved sat goes back into the B pool. The old
+pool's LP is owned by cant-be-evil.stx, so no one is missing a vote there.
+
+### 6. Post-drain buyers and a drainer-funded wallet vote: HOLDS as a fact, accepted
+
+Reported by `mxr0wqpkc772035eb7f9`. A wallet (SP1BGSSJ…) that held no B at the drain bought 273,369 B from the ALEX
+vault the hackers were draining, for 1 STX, and votes with 1,212,057.59 B (0.24% of points). The top drainer
+SP1202DRPN funded the SP22KATK… cluster long before the hack (blocks 9,222,274-9,224,628); its plain wallet votes
+with 11,090.51 B (0.002%); its three pool contracts were already left out (finding 4).
+
+**Decision: keep both.** Buying cheaply is not hacking, and leaving out every post-drain buyer would need a
+pre-drain snapshot. The drainer-funded wallet was funded long before the drain and weighs 0.002%. The snapshot is
+unchanged.
+
 All four findings that hold have now been answered. The other entries verified the snapshot, the numbers and the
 contract and found no further defect; the winner is chosen after the bounty closes.
