@@ -1,0 +1,333 @@
+{
+  "scenario": "votes-errors-blocked",
+  "status": "passed",
+  "sourceFile": "contracts/b-blocks-vote.clar",
+  "sourceSha256": "2661120469b9858e180a0d3b314caa11cb5408db2a3a630796d799d55bc53d03",
+  "checks": [
+    {
+      "label": "source contracts/b-blocks-vote.clar has 796 voters",
+      "actual": "796",
+      "expected": "796",
+      "pass": true
+    },
+    {
+      "label": "deploy: engine accepted the tx",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "deploy: no vm error",
+      "actual": "null",
+      "expected": "null",
+      "pass": true
+    },
+    {
+      "label": "deploy: result",
+      "actual": "(ok true)",
+      "expected": "(ok true)",
+      "pass": true
+    },
+    {
+      "label": "fork epoch is 4.1 (unversioned deploy => Clarity 7)",
+      "actual": "4.1",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "NO by SMAQBT70FCQQQZ56DJW0YKDY5SXPSN1KD8DJ8WPP (snapshot 4352419915003188)",
+      "actual": "(ok (tuple (notification \"b-vote\") (payload (tuple (points u4352419915003188) (voter SMAQBT70FCQQQZ56DJW0YKDY5SXPSN1KD8DJ8WPP) (yes false)))))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "NO by SMAQBT70FCQQQZ56DJW0YKDY5SXPSN1KD8DJ8WPP: printed points == snapshot",
+      "actual": "4352419915003188",
+      "expected": "4352419915003188",
+      "pass": true
+    },
+    {
+      "label": "get-vote SMAQBT70FCQQQZ56DJW0YKDY5SXPSN1KD8DJ8WPP",
+      "actual": "(some (tuple (points u4352419915003188) (yes false)))",
+      "expected": "(some (tuple (points u4352419915003188) (yes false)))",
+      "pass": true
+    },
+    {
+      "label": "NO by SPWK34YZPVW724K9C8NRZA6VT4YDA2PB5SSD1VYF (snapshot 4150146976514883)",
+      "actual": "(ok (tuple (notification \"b-vote\") (payload (tuple (points u4150146976514883) (voter SPWK34YZPVW724K9C8NRZA6VT4YDA2PB5SSD1VYF) (yes false)))))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "NO by SPWK34YZPVW724K9C8NRZA6VT4YDA2PB5SSD1VYF: printed points == snapshot",
+      "actual": "4150146976514883",
+      "expected": "4150146976514883",
+      "pass": true
+    },
+    {
+      "label": "get-vote SPWK34YZPVW724K9C8NRZA6VT4YDA2PB5SSD1VYF",
+      "actual": "(some (tuple (points u4150146976514883) (yes false)))",
+      "expected": "(some (tuple (points u4150146976514883) (yes false)))",
+      "pass": true
+    },
+    {
+      "label": "YES by SP4BFY10R39WQKAB3HT2VADFEAR2JQN6VF7FHZ6B (snapshot 3854968346636803)",
+      "actual": "(ok (tuple (notification \"b-vote\") (payload (tuple (points u3854968346636803) (voter SP4BFY10R39WQKAB3HT2VADFEAR2JQN6VF7FHZ6B) (yes true)))))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "YES by SP4BFY10R39WQKAB3HT2VADFEAR2JQN6VF7FHZ6B: printed points == snapshot",
+      "actual": "3854968346636803",
+      "expected": "3854968346636803",
+      "pass": true
+    },
+    {
+      "label": "get-points SP4BFY10R39WQKAB3HT2VADFEAR2JQN6VF7FHZ6B",
+      "actual": "u3854968346636803",
+      "expected": "u3854968346636803",
+      "pass": true
+    },
+    {
+      "label": "yes points == snapshot sum of YES voters",
+      "actual": "3854968346636803",
+      "expected": "3854968346636803",
+      "pass": true
+    },
+    {
+      "label": "no points == snapshot sum of NO voters",
+      "actual": "8502566891518071",
+      "expected": "8502566891518071",
+      "pass": true
+    },
+    {
+      "label": "NO 16.8761% >= 10% and NO > YES",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "during the vote: blocked true",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "during the vote: passed false (not ended)",
+      "actual": "false",
+      "expected": "false",
+      "pass": true
+    },
+    {
+      "label": "double vote, same side -> u101",
+      "actual": "(err u101)",
+      "expected": "(err u101)",
+      "pass": true
+    },
+    {
+      "label": "double vote, switching side -> u101",
+      "actual": "(err u101)",
+      "expected": "(err u101)",
+      "pass": true
+    },
+    {
+      "label": "deployer SPV9K21 (excluded) -> u100",
+      "actual": "(err u100)",
+      "expected": "(err u100)",
+      "pass": true
+    },
+    {
+      "label": "fresh wallet is not in the snapshot",
+      "actual": "false",
+      "expected": "false",
+      "pass": true
+    },
+    {
+      "label": "fresh never-used wallet (not in holders.json) -> u100",
+      "actual": "(err u100)",
+      "expected": "(err u100)",
+      "pass": true
+    },
+    {
+      "label": "holder under 100 B (SP2PY073SYRA5YCEMNV3R4TRQN247KZWS336RDYGA, 8541626955) -> u100",
+      "actual": "(err u100)",
+      "expected": "(err u100)",
+      "pass": true
+    },
+    {
+      "label": "one-char-off text has the same length",
+      "actual": "913",
+      "expected": "913",
+      "pass": true
+    },
+    {
+      "label": "terms one char off -> u103",
+      "actual": "(err u103)",
+      "expected": "(err u103)",
+      "pass": true
+    },
+    {
+      "label": "terms + trailing space -> u103",
+      "actual": "(err u103)",
+      "expected": "(err u103)",
+      "pass": true
+    },
+    {
+      "label": "empty terms -> u103",
+      "actual": "(err u103)",
+      "expected": "(err u103)",
+      "pass": true
+    },
+    {
+      "label": "terms with the last char cut -> u103",
+      "actual": "(err u103)",
+      "expected": "(err u103)",
+      "pass": true
+    },
+    {
+      "label": "failed votes did not record d",
+      "actual": "none",
+      "expected": "none",
+      "pass": true
+    },
+    {
+      "label": "holder SP2RPTD5Q3XZG1KTQYWT8FNEJ9Y7Z60659R6DAAP6 deploys a proxy",
+      "actual": "(ok true)",
+      "expected": "(ok true)",
+      "pass": true
+    },
+    {
+      "label": "holder voting through a proxy contract -> u100 (contract-caller is the proxy)",
+      "actual": "(err u100)",
+      "expected": "(err u100)",
+      "pass": true
+    },
+    {
+      "label": "proxy call recorded no vote for the holder",
+      "actual": "none",
+      "expected": "none",
+      "pass": true
+    },
+    {
+      "label": "proxy call recorded no vote for the proxy",
+      "actual": "none",
+      "expected": "none",
+      "pass": true
+    },
+    {
+      "label": "same holder calling vote directly (tx-sender = contract-caller) -> ok",
+      "actual": "(ok (tuple (notification \"b-vote\") (payload (tuple (points u2991117112242216) (voter SP2RPTD5Q3XZG1KTQYWT8FNEJ9Y7Z60659R6DAAP6) (yes false)))))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "VOTE_END - 1: burn-block-height",
+      "actual": "981613",
+      "expected": "981613",
+      "pass": true
+    },
+    {
+      "label": "vote at VOTE_END - 1 still counts",
+      "actual": "(ok (tuple (notification \"b-vote\") (payload (tuple (points u2562912977842742) (voter SP2S7VQN3HW9PRJGVH25DD42Y5RYA1EVE0K4T6V2R) (yes true)))))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "VOTE_END: burn-block-height",
+      "actual": "981614",
+      "expected": "981614",
+      "pass": true
+    },
+    {
+      "label": "vote at VOTE_END -> u102",
+      "actual": "(err u102)",
+      "expected": "(err u102)",
+      "pass": true
+    },
+    {
+      "label": "VOTE_END + 10: burn-block-height",
+      "actual": "981624",
+      "expected": "981624",
+      "pass": true
+    },
+    {
+      "label": "vote after VOTE_END -> u102",
+      "actual": "(err u102)",
+      "expected": "(err u102)",
+      "pass": true
+    },
+    {
+      "label": "wrong terms after the end still -> u103 first",
+      "actual": "(err u103)",
+      "expected": "(err u103)",
+      "pass": true
+    },
+    {
+      "label": "non-holder after the end -> u100 first",
+      "actual": "(err u100)",
+      "expected": "(err u100)",
+      "pass": true
+    },
+    {
+      "label": "final yes == snapshot sum",
+      "actual": "6417881324479545",
+      "expected": "6417881324479545",
+      "pass": true
+    },
+    {
+      "label": "final no == snapshot sum",
+      "actual": "11493684003760287",
+      "expected": "11493684003760287",
+      "pass": true
+    },
+    {
+      "label": "final: NO 22.8129% > YES 12.7383%, NO >= 10%",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "after the window: ended true",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "after the window: blocked true",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "after the window: passed false",
+      "actual": "false",
+      "expected": "false",
+      "pass": true
+    }
+  ],
+  "fixtures": [],
+  "urls": [
+    "https://stxer.xyz/simulations/mainnet/26d76409e221bd0c97e9e7de8647649e"
+  ],
+  "simulationId": "26d76409e221bd0c97e9e7de8647649e",
+  "parent": {
+    "block_hash": "0e92fec65cba7589b8e902ab5f3f8d080c2b9b6b41a81a39baecca484297cab4",
+    "block_height": 9748407,
+    "burn_block_hash": "00000000000000000001ff1c1c3ed51c8a35e50ee2e1aa92a722a0397c127834",
+    "burn_block_height": 980606,
+    "consensus_hash": "eacb010ed1766ed83b1c6486020a7fe424952bed",
+    "epoch": "4.1",
+    "index_block_hash": "c1585dd28bc2b72ffd65046d44fb5bb7009cbc2b5e120a925f54b2c01c997998",
+    "skip_tracing": false,
+    "sortition_id": "02ce642c3a53e8cecf1099b45b3833687abd1ac7720d60005d3758054038695f"
+  },
+  "deployCost": {
+    "read_count": 798,
+    "read_length": 3,
+    "runtime": 3732324,
+    "write_count": 804,
+    "write_length": 103690
+  },
+  "deployTxBytes": 64074,
+  "deployBurnHeight": 980606
+}

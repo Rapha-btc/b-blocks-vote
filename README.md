@@ -79,7 +79,7 @@ Deploy cost against the epoch 4.1 tenure limit (`BLOCK_LIMIT_MAINNET_40`):
 
 A vote costs at most 73,252 runtime, 2 writes, 65,511 read bytes (reading the contract), so about 3,000 votes fit in one tenure.
 
-Fixture: no set of real balances adds up to exactly `QUORUM`, so `quorum-edge` sets `no-points` / `yes-points` with a write `Eval` (listed under `fixtures` in its result file) to test the `>=` and `>` edges. Everything else is real txs. Results: `simulations/results/*.json`.
+Fixture: no set of real balances adds up to exactly `QUORUM`, so `quorum-edge` sets `no-points` / `yes-points` with a write `Eval` (listed under `fixtures` in its result file) to test the `>=` and `>` edges. Everything else is real txs. Results: `simulations/results/*.json`; details in [simulations/README.md](simulations/README.md).
 
 ## Files
 

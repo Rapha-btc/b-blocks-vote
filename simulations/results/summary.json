@@ -1,0 +1,32 @@
+[
+  {
+    "scenario": "all-voters",
+    "status": "passed",
+    "checks": "13/13",
+    "stxer": "https://stxer.xyz/simulations/mainnet/72f2d6037cf474df22543ff5710b5285"
+  },
+  {
+    "scenario": "deploy-happy-path",
+    "status": "passed",
+    "checks": "35/35",
+    "stxer": "https://stxer.xyz/simulations/mainnet/69903aa9830e487edfbf7c624966c323"
+  },
+  {
+    "scenario": "quorum-edge",
+    "status": "passed",
+    "checks": "19/19",
+    "stxer": "https://stxer.xyz/simulations/mainnet/962aaee13db51c546360a27f20ab27ec"
+  },
+  {
+    "scenario": "votes-errors-blocked",
+    "status": "passed",
+    "checks": "50/50",
+    "stxer": "https://stxer.xyz/simulations/mainnet/26d76409e221bd0c97e9e7de8647649e"
+  },
+  {
+    "scenario": "yes-beats-no",
+    "status": "passed",
+    "checks": "18/18",
+    "stxer": "https://stxer.xyz/simulations/mainnet/f1dd628f5cf3c1feb13e713a083b0b12"
+  }
+]

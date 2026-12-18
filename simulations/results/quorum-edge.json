@@ -1,0 +1,158 @@
+{
+  "scenario": "quorum-edge",
+  "status": "passed",
+  "sourceFile": "contracts/b-blocks-vote.clar",
+  "sourceSha256": "2661120469b9858e180a0d3b314caa11cb5408db2a3a630796d799d55bc53d03",
+  "checks": [
+    {
+      "label": "source contracts/b-blocks-vote.clar has 796 voters",
+      "actual": "796",
+      "expected": "796",
+      "pass": true
+    },
+    {
+      "label": "deploy: engine accepted the tx",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "deploy: no vm error",
+      "actual": "null",
+      "expected": "null",
+      "pass": true
+    },
+    {
+      "label": "deploy: result",
+      "actual": "(ok true)",
+      "expected": "(ok true)",
+      "pass": true
+    },
+    {
+      "label": "fork epoch is 4.1 (unversioned deploy => Clarity 7)",
+      "actual": "4.1",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "picked 5 real NO voters at 9.9999% (>= 9.99%, < QUORUM)",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "every picked NO vote ok",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "printed points == snapshot for each",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "no == snapshot sum",
+      "actual": "5038212945503509",
+      "expected": "5038212945503509",
+      "pass": true
+    },
+    {
+      "label": "NO 9.99%, NO > YES (0): blocked false",
+      "actual": "false",
+      "expected": "false",
+      "pass": true
+    },
+    {
+      "label": "fixture NO = QUORUM - 1",
+      "actual": "5038218889629095",
+      "expected": "5038218889629095",
+      "pass": true
+    },
+    {
+      "label": "NO = QUORUM - 1, YES 0: blocked false",
+      "actual": "false",
+      "expected": "false",
+      "pass": true
+    },
+    {
+      "label": "fixture NO = QUORUM",
+      "actual": "5038218889629096",
+      "expected": "5038218889629096",
+      "pass": true
+    },
+    {
+      "label": "NO exactly QUORUM, NO > YES: blocked true",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "NO = YES = QUORUM (tie, NO not > YES): blocked false",
+      "actual": "false",
+      "expected": "false",
+      "pass": true
+    },
+    {
+      "label": "NO = QUORUM, YES = QUORUM - 1: blocked true",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "VOTE_END: burn-block-height",
+      "actual": "981614",
+      "expected": "981614",
+      "pass": true
+    },
+    {
+      "label": "after: NO exactly QUORUM > YES: passed false",
+      "actual": "false",
+      "expected": "false",
+      "pass": true
+    },
+    {
+      "label": "after: real NO 9.99%, no YES: passed true",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    }
+  ],
+  "fixtures": [
+    "NO = QUORUM - 1: Eval (write) (var-set no-points (- QUORUM u1))",
+    "NO = QUORUM: Eval (write) (var-set no-points QUORUM)",
+    "YES = QUORUM (tie): Eval (write) (var-set yes-points QUORUM)",
+    "YES = QUORUM - 1: Eval (write) (var-set yes-points (- QUORUM u1))",
+    "restore real tally: Eval (write) (begin (var-set yes-points u0) (var-set no-points u5038212945503509))"
+  ],
+  "urls": [
+    "https://stxer.xyz/simulations/mainnet/962aaee13db51c546360a27f20ab27ec"
+  ],
+  "simulationId": "962aaee13db51c546360a27f20ab27ec",
+  "parent": {
+    "block_hash": "8cff4ed6ec4f8db32a670b4faddb06b855db48f198516b81ea753a2d80006cdd",
+    "block_height": 9748406,
+    "burn_block_hash": "00000000000000000001ff1c1c3ed51c8a35e50ee2e1aa92a722a0397c127834",
+    "burn_block_height": 980606,
+    "consensus_hash": "eacb010ed1766ed83b1c6486020a7fe424952bed",
+    "epoch": "4.1",
+    "index_block_hash": "1a5e92fce08330f4723ad1e991423ba8665b4222f6a36d97406aeab0ce46a240",
+    "skip_tracing": false,
+    "sortition_id": "02ce642c3a53e8cecf1099b45b3833687abd1ac7720d60005d3758054038695f"
+  },
+  "deployCost": {
+    "read_count": 798,
+    "read_length": 3,
+    "runtime": 3732324,
+    "write_count": 804,
+    "write_length": 103690
+  },
+  "deployTxBytes": 64074,
+  "deployBurnHeight": 980606,
+  "underQuorum": {
+    "voters": 5,
+    "points": "5038212945503509",
+    "gapToQuorum": "5944125587"
+  }
+}

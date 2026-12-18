@@ -1,0 +1,276 @@
+{
+  "scenario": "deploy-happy-path",
+  "status": "passed",
+  "sourceFile": "contracts/b-blocks-vote.clar",
+  "sourceSha256": "2661120469b9858e180a0d3b314caa11cb5408db2a3a630796d799d55bc53d03",
+  "checks": [
+    {
+      "label": "source contracts/b-blocks-vote.clar has 796 voters",
+      "actual": "796",
+      "expected": "796",
+      "pass": true
+    },
+    {
+      "label": "deploy: engine accepted the tx",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "deploy: no vm error",
+      "actual": "null",
+      "expected": "null",
+      "pass": true
+    },
+    {
+      "label": "deploy: result",
+      "actual": "(ok true)",
+      "expected": "(ok true)",
+      "pass": true
+    },
+    {
+      "label": "fork epoch is 4.1 (unversioned deploy => Clarity 7)",
+      "actual": "4.1",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "deploy runtime 3732324 fits the block limit 5000000000",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "deploy write_count 804 fits the block limit 15000",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "deploy write_length 103690 fits the block limit 15000000",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "deploy read_count 798 fits the block limit 30000",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "deploy read_length 3 fits the block limit 200000000",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "deploy fits 25% of a tenure (miner default per-block share)",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "deploy tx bytes 64074 under MAX_TRANSACTION_LEN",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "source bytes under 100 KB",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "deploy write_count covers the 796 snapshot rows",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "get-terms length",
+      "actual": "913",
+      "expected": "913",
+      "pass": true
+    },
+    {
+      "label": "get-terms == TERMS in the source",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "get-result total",
+      "actual": "50382188896290962",
+      "expected": "50382188896290962",
+      "pass": true
+    },
+    {
+      "label": "get-result quorum = total / 10",
+      "actual": "5038218889629096",
+      "expected": "5038218889629096",
+      "pass": true
+    },
+    {
+      "label": "get-result vote-end = deploy burn height + 1008",
+      "actual": "981614",
+      "expected": "981614",
+      "pass": true
+    },
+    {
+      "label": "get-result lp-owner (cant-be-evil.stx)",
+      "actual": "SP000000000000000000002Q6VF78",
+      "expected": "SP000000000000000000002Q6VF78",
+      "pass": true
+    },
+    {
+      "label": "get-result new-pool",
+      "actual": "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.b-faktory-pool-v3",
+      "expected": "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.b-faktory-pool-v3",
+      "pass": true
+    },
+    {
+      "label": "get-result single-sided",
+      "actual": "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.b-single-faktory-v2",
+      "expected": "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.b-single-faktory-v2",
+      "pass": true
+    },
+    {
+      "label": "get-result snapshot-block",
+      "actual": "9738858",
+      "expected": "9738858",
+      "pass": true
+    },
+    {
+      "label": "get-result yes at start",
+      "actual": "0",
+      "expected": "0",
+      "pass": true
+    },
+    {
+      "label": "get-result no at start",
+      "actual": "0",
+      "expected": "0",
+      "pass": true
+    },
+    {
+      "label": "at start: ended false",
+      "actual": "false",
+      "expected": "false",
+      "pass": true
+    },
+    {
+      "label": "at start: passed false",
+      "actual": "false",
+      "expected": "false",
+      "pass": true
+    },
+    {
+      "label": "at start: blocked false",
+      "actual": "false",
+      "expected": "false",
+      "pass": true
+    },
+    {
+      "label": "VOTE_END - 1: burn-block-height",
+      "actual": "981613",
+      "expected": "981613",
+      "pass": true
+    },
+    {
+      "label": "at VOTE_END - 1: ended false",
+      "actual": "false",
+      "expected": "false",
+      "pass": true
+    },
+    {
+      "label": "at VOTE_END - 1: passed false",
+      "actual": "false",
+      "expected": "false",
+      "pass": true
+    },
+    {
+      "label": "VOTE_END (1008 burn blocks after deploy): burn-block-height",
+      "actual": "981614",
+      "expected": "981614",
+      "pass": true
+    },
+    {
+      "label": "no votes, after 1008 blocks: ended true",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "no votes, after 1008 blocks: passed true",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "no votes, after 1008 blocks: blocked false",
+      "actual": "false",
+      "expected": "false",
+      "pass": true
+    }
+  ],
+  "fixtures": [],
+  "urls": [
+    "https://stxer.xyz/simulations/mainnet/69903aa9830e487edfbf7c624966c323"
+  ],
+  "simulationId": "69903aa9830e487edfbf7c624966c323",
+  "parent": {
+    "block_hash": "8cff4ed6ec4f8db32a670b4faddb06b855db48f198516b81ea753a2d80006cdd",
+    "block_height": 9748406,
+    "burn_block_hash": "00000000000000000001ff1c1c3ed51c8a35e50ee2e1aa92a722a0397c127834",
+    "burn_block_height": 980606,
+    "consensus_hash": "eacb010ed1766ed83b1c6486020a7fe424952bed",
+    "epoch": "4.1",
+    "index_block_hash": "1a5e92fce08330f4723ad1e991423ba8665b4222f6a36d97406aeab0ce46a240",
+    "skip_tracing": false,
+    "sortition_id": "02ce642c3a53e8cecf1099b45b3833687abd1ac7720d60005d3758054038695f"
+  },
+  "deployCost": {
+    "read_count": 798,
+    "read_length": 3,
+    "runtime": 3732324,
+    "write_count": 804,
+    "write_length": 103690
+  },
+  "deployTxBytes": 64074,
+  "deployBurnHeight": 980606,
+  "costTable": {
+    "runtime": {
+      "used": 3732324,
+      "limit": 5000000000,
+      "pct": 0.0746
+    },
+    "write_count": {
+      "used": 804,
+      "limit": 15000,
+      "pct": 5.36
+    },
+    "write_length": {
+      "used": 103690,
+      "limit": 15000000,
+      "pct": 0.6913
+    },
+    "read_count": {
+      "used": 798,
+      "limit": 30000,
+      "pct": 2.66
+    },
+    "read_length": {
+      "used": 3,
+      "limit": 200000000,
+      "pct": 0
+    },
+    "bytes": {
+      "used": 64074,
+      "source": 63940,
+      "limit": 2097152,
+      "pct": 3.055
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "scenario": "all-voters",
+  "status": "passed",
+  "sourceFile": "contracts/b-blocks-vote.clar",
+  "sourceSha256": "2661120469b9858e180a0d3b314caa11cb5408db2a3a630796d799d55bc53d03",
+  "checks": [
+    {
+      "label": "source contracts/b-blocks-vote.clar has 796 voters",
+      "actual": "796",
+      "expected": "796",
+      "pass": true
+    },
+    {
+      "label": "deploy: engine accepted the tx",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "deploy: no vm error",
+      "actual": "null",
+      "expected": "null",
+      "pass": true
+    },
+    {
+      "label": "deploy: result",
+      "actual": "(ok true)",
+      "expected": "(ok true)",
+      "pass": true
+    },
+    {
+      "label": "fork epoch is 4.1 (unversioned deploy => Clarity 7)",
+      "actual": "4.1",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "one receipt per voter",
+      "actual": "796",
+      "expected": "796",
+      "pass": true
+    },
+    {
+      "label": "all 796 votes ok with points == snapshot",
+      "actual": "0",
+      "expected": "0",
+      "pass": true
+    },
+    {
+      "label": "yes == sum of YES voters",
+      "actual": "31840111859427941",
+      "expected": "31840111859427941",
+      "pass": true
+    },
+    {
+      "label": "no == sum of NO voters",
+      "actual": "18542077036863021",
+      "expected": "18542077036863021",
+      "pass": true
+    },
+    {
+      "label": "yes + no == TOTAL_POINTS",
+      "actual": "50382188896290962",
+      "expected": "50382188896290962",
+      "pass": true
+    },
+    {
+      "label": "every vote fits the block limit",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "40 repeat votes all u101",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "tally unchanged by repeats",
+      "actual": "31840111859427941",
+      "expected": "31840111859427941",
+      "pass": true
+    }
+  ],
+  "fixtures": [],
+  "urls": [
+    "https://stxer.xyz/simulations/mainnet/72f2d6037cf474df22543ff5710b5285"
+  ],
+  "simulationId": "72f2d6037cf474df22543ff5710b5285",
+  "parent": {
+    "block_hash": "87ae5bfd7e4801670edacf3b28c93bad16d503ec3877a96737466e8d0069ae88",
+    "block_height": 9748400,
+    "burn_block_hash": "00000000000000000001ff1c1c3ed51c8a35e50ee2e1aa92a722a0397c127834",
+    "burn_block_height": 980606,
+    "consensus_hash": "eacb010ed1766ed83b1c6486020a7fe424952bed",
+    "epoch": "4.1",
+    "index_block_hash": "272455013c87d7ead1b59263d54fd6ad2be9716a417c94506ab73cf07b0eb86d",
+    "skip_tracing": false,
+    "sortition_id": "02ce642c3a53e8cecf1099b45b3833687abd1ac7720d60005d3758054038695f"
+  },
+  "deployCost": {
+    "read_count": 798,
+    "read_length": 3,
+    "runtime": 3732324,
+    "write_count": 804,
+    "write_length": 103690
+  },
+  "deployTxBytes": 64074,
+  "deployBurnHeight": 980606,
+  "voteCost": {
+    "maxPerVote": {
+      "runtime": 73252,
+      "write_count": 2,
+      "write_length": 76,
+      "read_count": 8,
+      "read_length": 65511
+    },
+    "all796": {
+      "runtime": 58308592,
+      "write_count": 1592,
+      "write_length": 60496,
+      "read_count": 6368,
+      "read_length": 52146756
+    },
+    "votesPerTenure": 3052
+  }
+}

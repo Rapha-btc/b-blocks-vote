@@ -1,0 +1,141 @@
+{
+  "scenario": "yes-beats-no",
+  "status": "passed",
+  "sourceFile": "contracts/b-blocks-vote.clar",
+  "sourceSha256": "2661120469b9858e180a0d3b314caa11cb5408db2a3a630796d799d55bc53d03",
+  "checks": [
+    {
+      "label": "source contracts/b-blocks-vote.clar has 796 voters",
+      "actual": "796",
+      "expected": "796",
+      "pass": true
+    },
+    {
+      "label": "deploy: engine accepted the tx",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "deploy: no vm error",
+      "actual": "null",
+      "expected": "null",
+      "pass": true
+    },
+    {
+      "label": "deploy: result",
+      "actual": "(ok true)",
+      "expected": "(ok true)",
+      "pass": true
+    },
+    {
+      "label": "fork epoch is 4.1 (unversioned deploy => Clarity 7)",
+      "actual": "4.1",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "NO SMAQBT70FCQQQZ56DJW0YKDY5SXPSN1KD8DJ8WPP points == snapshot",
+      "actual": "4352419915003188",
+      "expected": "4352419915003188",
+      "pass": true
+    },
+    {
+      "label": "NO SPWK34YZPVW724K9C8NRZA6VT4YDA2PB5SSD1VYF points == snapshot",
+      "actual": "4150146976514883",
+      "expected": "4150146976514883",
+      "pass": true
+    },
+    {
+      "label": "YES SP4BFY10R39WQKAB3HT2VADFEAR2JQN6VF7FHZ6B points == snapshot",
+      "actual": "3854968346636803",
+      "expected": "3854968346636803",
+      "pass": true
+    },
+    {
+      "label": "YES SP17TWX4K4RXM54Y7E5EM4Z8449J9S626RQJDS9PX points == snapshot",
+      "actual": "3454643356377511",
+      "expected": "3454643356377511",
+      "pass": true
+    },
+    {
+      "label": "YES SP2RPTD5Q3XZG1KTQYWT8FNEJ9Y7Z60659R6DAAP6 points == snapshot",
+      "actual": "2991117112242216",
+      "expected": "2991117112242216",
+      "pass": true
+    },
+    {
+      "label": "setup: NO 16.8761% >= 10%, YES 20.4451% > NO",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "yes == snapshot sum",
+      "actual": "10300728815256530",
+      "expected": "10300728815256530",
+      "pass": true
+    },
+    {
+      "label": "no == snapshot sum",
+      "actual": "8502566891518071",
+      "expected": "8502566891518071",
+      "pass": true
+    },
+    {
+      "label": "during: blocked false",
+      "actual": "false",
+      "expected": "false",
+      "pass": true
+    },
+    {
+      "label": "VOTE_END: burn-block-height",
+      "actual": "981614",
+      "expected": "981614",
+      "pass": true
+    },
+    {
+      "label": "after: ended true",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "after: blocked false",
+      "actual": "false",
+      "expected": "false",
+      "pass": true
+    },
+    {
+      "label": "after: passed true",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    }
+  ],
+  "fixtures": [],
+  "urls": [
+    "https://stxer.xyz/simulations/mainnet/f1dd628f5cf3c1feb13e713a083b0b12"
+  ],
+  "simulationId": "f1dd628f5cf3c1feb13e713a083b0b12",
+  "parent": {
+    "block_hash": "0e92fec65cba7589b8e902ab5f3f8d080c2b9b6b41a81a39baecca484297cab4",
+    "block_height": 9748407,
+    "burn_block_hash": "00000000000000000001ff1c1c3ed51c8a35e50ee2e1aa92a722a0397c127834",
+    "burn_block_height": 980606,
+    "consensus_hash": "eacb010ed1766ed83b1c6486020a7fe424952bed",
+    "epoch": "4.1",
+    "index_block_hash": "c1585dd28bc2b72ffd65046d44fb5bb7009cbc2b5e120a925f54b2c01c997998",
+    "skip_tracing": false,
+    "sortition_id": "02ce642c3a53e8cecf1099b45b3833687abd1ac7720d60005d3758054038695f"
+  },
+  "deployCost": {
+    "read_count": 798,
+    "read_length": 3,
+    "runtime": 3732324,
+    "write_count": 804,
+    "write_length": 103690
+  },
+  "deployTxBytes": 64074,
+  "deployBurnHeight": 980606
+}
