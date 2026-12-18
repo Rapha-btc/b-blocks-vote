@@ -79,7 +79,31 @@ Deploy cost against the epoch 4.1 tenure limit (`BLOCK_LIMIT_MAINNET_40`):
 
 A vote costs at most 73,252 runtime, 2 writes, 65,511 read bytes (reading the contract), so about 3,000 votes fit in one tenure.
 
-Fixture: no set of real balances adds up to exactly `QUORUM`, so `quorum-edge` sets `no-points` / `yes-points` with a write `Eval` (listed under `fixtures` in its result file) to test the `>=` and `>` edges. Everything else is real txs. Results: `simulations/results/*.json`; details in [simulations/README.md](simulations/README.md).
+Fixture: `quorum-edge` sets `no-points` / `yes-points` with a write `Eval` (listed under `fixtures` in its result file) to test the `>=` and `>` edges. Everything else is real txs. Results: `simulations/results/*.json`; details in [simulations/README.md](simulations/README.md).
+
+## Clarinet tests (simnet)
+
+`tests/b-blocks-vote.test.ts`, clarinet-sdk + vitest, arrange-act-assert; simnet resets between tests. **26/26 green**,
+`clarinet check` clean.
+
+```
+npm install
+npx vitest run
+```
+
+| Group | What it asserts |
+|---|---|
+| fixtures | 796 unique voters, sum == `TOTAL_POINTS`, `QUORUM` == total / 10, exact-sum sets below add up |
+| read-only | `get-terms` == `TERMS`; `get-result` lp-owner, new-pool, single-sided, snapshot-block, vote-end; `get-points` == snapshot for the top 10, u0 for outsiders; `get-vote` none, then side + points |
+| vote | printed payload; u100 non-holder; u100 proxy contract called by a holder (`contract-caller`), direct vote still ok; u101 double vote on either side; u102 at `VOTE_END` and after (block before is the last ok); u103 one char off, one digit off, empty, leading/trailing space, cut short; error order u100 > u103 > u102; all 796 vote, yes + no == `TOTAL_POINTS` |
+| outcome | nobody votes -> passed; NO < 10% -> passed; NO == `QUORUM - 1` -> passed; NO == `QUORUM` > YES -> blocked; NO >= 10% and NO > YES -> blocked; NO >= 10% but YES > NO -> passed; tie YES == NO == `QUORUM` -> passed; all NO -> blocked. Every case: `passed` false at `VOTE_END - 1`, `blocked` already final; `blocked` flips on the exact vote that reaches `QUORUM`; a later YES can unblock |
+| property (fast-check, 60 runs, seed 20261217) | fresh contract copy per run, random YES/NO/skip over the top 40 + up to 30 others, random burn blocks: yes/no == model, `passed == ended && !(no > yes && no >= quorum)`; both outcomes reached |
+
+Exact-sum voter sets: real snapshot balances that add up to exactly `QUORUM` (two disjoint sets, for the tie) and
+`QUORUM - 1`, found by `node scripts/quorum-sets.mjs` -> `tests/fixtures/quorum-sets.json`.
+
+Mutation check: `>=`->`>` on `QUORUM` in `passed`, `>`->`>=` on no vs yes, `<`->`<=` on `VOTE_END`,
+`contract-caller`->`tx-sender`, `>=`->`>` in `ended`: each one fails the suite.
 
 ## Files
 
@@ -93,10 +117,7 @@ Fixture: no set of real balances adds up to exactly `QUORUM`, so `quorum-edge` s
 | `snapshot/voters.json` | The 796 holders written into the contract |
 | `snapshot/excluded.json` | Excluded wallets and why |
 | `simulations/` | stxer mainnet-fork simulations, `run-all.mjs` prints the pass/fail table |
-| `tests/b-blocks-vote.test.ts` | Vote, double vote, non-holder, late vote, goes ahead / blocked |
+| `tests/b-blocks-vote.test.ts` | Clarinet simnet suite (26 tests, see above) |
+| `tests/fixtures/quorum-sets.json` | Real voter sets summing to exactly `QUORUM` / `QUORUM - 1` |
+| `scripts/quorum-sets.mjs` | Finds those sets |
 | `README-audit-bounty-mxqjnwp5.md` | Our answer to each bounty entry |
-
-```
-npm install
-npx vitest run
-```
